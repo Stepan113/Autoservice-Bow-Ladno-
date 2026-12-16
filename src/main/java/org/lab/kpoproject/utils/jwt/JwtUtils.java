@@ -1,111 +1,101 @@
 package org.lab.kpoproject.utils.jwt;
 
-import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.MalformedJwtException;
-import io.jsonwebtoken.UnsupportedJwtException;
-import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
-import io.jsonwebtoken.security.SecurityException;
 import org.lab.kpoproject.entity.Role;
 import org.lab.kpoproject.entity.TypeToken;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.lab.kpoproject.exception.TokenIsntValidException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import java.time.Duration;
+import java.util.Base64;
 import java.util.Date;
+import java.util.UUID;
 import javax.crypto.SecretKey;
 
 @Component
 public class JwtUtils {
 
-    private final Logger logger = LoggerFactory.getLogger("custom");
+    private final SecretKey secretKey;
+    private final long accessTokenLifetime;
+    private final long refreshTokenLifetime;
 
-    @Value("#{${jwt.accessTokenLifetime}*60*1000}")
-    private Long accessTokenLifetime;
-    @Value("#{${jwt.refreshTokenLifetime}*60*1000}")
-    private Long refreshTokenLifetime;
-    @Value("${jwt.secret}")
-    private String secret;
+    public JwtUtils(
+            @Value("${jwt.secret:}") final String secret,
+            @Value("${jwt.accessTokenLifetime}") final long accessMinutes,
+            @Value("${jwt.refreshTokenLifetime}") final long refreshMinutes) {
+        final byte[] keyBytes;
+        try {
+            keyBytes = Base64.getDecoder().decode(secret);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException(
+                    "JWT_SECRET must be a Base64-encoded random key");
+        }
+        if (keyBytes.length < 32) {
+            throw new IllegalArgumentException(
+                    "JWT_SECRET must contain at least 32 decoded bytes");
+        }
+        if (accessMinutes <= 0 || refreshMinutes <= 0) {
+            throw new IllegalArgumentException(
+                    "Token lifetimes must be positive minutes");
+        }
+        secretKey = Keys.hmacShaKeyFor(keyBytes);
+        accessTokenLifetime = Duration.ofMinutes(accessMinutes).toMillis();
+        refreshTokenLifetime = Duration.ofMinutes(refreshMinutes).toMillis();
+    }
 
     public String generateToken(
             final String email,
             final Role role,
             final TypeToken typeToken) {
-
         final long now = System.currentTimeMillis();
         final long lifetime = switch (typeToken) {
             case ACCESS -> accessTokenLifetime;
             case REFRESH -> refreshTokenLifetime;
         };
-
         return Jwts.builder()
+                .id(UUID.randomUUID().toString())
                 .subject(email)
                 .claim("role", role.getRole())
                 .claim("type", typeToken.name())
                 .issuedAt(new Date(now))
                 .expiration(new Date(now + lifetime))
-                .signWith(getSecretKey())
+                .signWith(secretKey)
                 .compact();
     }
 
-    public boolean validateToken(final String token)
-            throws ExpiredJwtException,
-            UnsupportedJwtException,
-            MalformedJwtException,
-            io.jsonwebtoken.security.SecurityException {
-        try {
-            Jwts.parser()
-                    .verifyWith(getSecretKey())
-                    .build()
-                    .parseSignedClaims(token)
-                    .getPayload();
-            return true;
-        } catch (ExpiredJwtException e) {
-            logger.error("Expired JWT token");
-            throw e;
-        } catch (UnsupportedJwtException e) {
-            logger.error("Unsupported JWT token");
-            throw e;
-        } catch (MalformedJwtException e) {
-            logger.error("Malformed JWT token");
-            throw e;
-        } catch (SecurityException e) {
-            logger.error("Security exception");
-            throw e;
-        }
+    public boolean validateToken(final String token) {
+        getClaims(token);
+        return true;
     }
 
     public String getTypeToken(final String token) {
-        return Jwts.parser()
-                .verifyWith(getSecretKey())
-                .build()
-                .parseSignedClaims(token)
-                .getPayload()
-                .get("type").toString();
+        final String type = getClaims(token).get("type", String.class);
+        if (type == null) {
+            throw new TokenIsntValidException("Missing token type");
+        }
+        return type;
     }
 
     public String getEmail(final String token) {
-        return Jwts.parser()
-                .verifyWith(getSecretKey())
-                .build()
-                .parseSignedClaims(token)
-                .getPayload()
-                .getSubject();
+        final String email = getClaims(token).getSubject();
+        if (email == null || email.isBlank()) {
+            throw new TokenIsntValidException("Missing token subject");
+        }
+        return email;
     }
 
     public Date getExpirationDateFromToken(final String token) {
-        return Jwts.parser()
-                .verifyWith(getSecretKey())
-                .build()
-                .parseSignedClaims(token)
-                .getPayload()
-                .getExpiration();
+        return getClaims(token).getExpiration();
     }
 
-    private SecretKey getSecretKey() {
-        final byte[] keyBytes = Decoders.BASE64.decode(secret);
-        return Keys.hmacShaKeyFor(keyBytes);
+    private Claims getClaims(final String token) {
+        return Jwts.parser()
+                .verifyWith(secretKey)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
     }
 }

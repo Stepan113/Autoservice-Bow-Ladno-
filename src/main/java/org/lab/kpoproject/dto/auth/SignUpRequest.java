@@ -2,8 +2,8 @@ package org.lab.kpoproject.dto.auth;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 import lombok.Data;
+import org.lab.kpoproject.validation.PasswordLength;
 
 @Data
 public class SignUpRequest {
@@ -11,9 +11,7 @@ public class SignUpRequest {
     @Email(message = "Email адрес должен быть в формате user@example.com")
     private String email;
     @NotBlank(message = "Пароль не может быть пустым")
-    @Size(min = 8, max = 100,
-            message = "Пароль не может быт короче 8" +
-                    " символов и длиннее 100 символов")
+    @PasswordLength
     private String password;
     @NotBlank(message = "ФИО не может быть пустым")
     private String fio;
