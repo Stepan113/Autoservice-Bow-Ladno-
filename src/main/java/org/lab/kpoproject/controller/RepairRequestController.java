@@ -8,10 +8,7 @@ import org.lab.kpoproject.dto.RepairRequestInput;
 import org.lab.kpoproject.dto.RepairRequestResponse;
 import org.lab.kpoproject.entity.User;
 import org.lab.kpoproject.service.RepairRequestService;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PagedModel;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -22,7 +19,6 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
@@ -34,8 +30,6 @@ import java.net.URI;
 public class RepairRequestController {
 
     static final String PATH = Constant.API + "/repair-requests";
-    private static final Sort NEWEST_FIRST =
-            Sort.by(Sort.Direction.DESC, "createdAt", "id");
 
     private final RepairRequestService service;
 
@@ -53,12 +47,7 @@ public class RepairRequestController {
             @AuthenticationPrincipal final User user,
             @RequestParam(name = "page", defaultValue = "0") final int page,
             @RequestParam(name = "size", defaultValue = "20") final int size) {
-        if (page < 0 || size < 1 || size > 100 ||
-                (long) page * size > Integer.MAX_VALUE) {
-            throw new IllegalArgumentException("Invalid pagination");
-        }
-        final PageRequest pageable = PageRequest.of(page, size, NEWEST_FIRST);
-        return new PagedModel<>(service.getPage(user, pageable));
+        return new PagedModel<>(service.getPage(user, page, size));
     }
 
     @GetMapping("/{id}")
@@ -77,10 +66,10 @@ public class RepairRequestController {
     }
 
     @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(
+    public ResponseEntity<Void> delete(
             @AuthenticationPrincipal final User user,
             @PathVariable("id") final String id) {
         service.delete(user, id);
+        return ResponseEntity.noContent().build();
     }
 }
