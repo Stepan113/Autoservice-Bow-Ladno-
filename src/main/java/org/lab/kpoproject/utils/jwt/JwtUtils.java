@@ -1,10 +1,11 @@
 package org.lab.kpoproject.utils.jwt;
 
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtParser;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
-import org.lab.kpoproject.entity.Role;
 import org.lab.kpoproject.entity.TypeToken;
+import org.lab.kpoproject.entity.User;
 import org.lab.kpoproject.exception.TokenIsntValidException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -19,6 +20,7 @@ import javax.crypto.SecretKey;
 public class JwtUtils {
 
     private final SecretKey secretKey;
+    private final JwtParser parser;
     private final long accessTokenLifetime;
     private final long refreshTokenLifetime;
 
@@ -42,13 +44,13 @@ public class JwtUtils {
                     "Token lifetimes must be positive minutes");
         }
         secretKey = Keys.hmacShaKeyFor(keyBytes);
+        parser = Jwts.parser().verifyWith(secretKey).build();
         accessTokenLifetime = Duration.ofMinutes(accessMinutes).toMillis();
         refreshTokenLifetime = Duration.ofMinutes(refreshMinutes).toMillis();
     }
 
     public String generateToken(
-            final String email,
-            final Role role,
+            final User user,
             final TypeToken typeToken) {
         final long now = System.currentTimeMillis();
         final long lifetime = switch (typeToken) {
@@ -57,8 +59,10 @@ public class JwtUtils {
         };
         return Jwts.builder()
                 .id(UUID.randomUUID().toString())
-                .subject(email)
-                .claim("role", role.getRole())
+                .subject(user.getEmail())
+                .claim("userId", user.getId())
+                .claim("authVersion", user.getAuthVersion())
+                .claim("role", user.getRole().getRole())
                 .claim("type", typeToken.name())
                 .issuedAt(new Date(now))
                 .expiration(new Date(now + lifetime))
@@ -66,36 +70,24 @@ public class JwtUtils {
                 .compact();
     }
 
-    public boolean validateToken(final String token) {
-        getClaims(token);
-        return true;
-    }
-
-    public String getTypeToken(final String token) {
-        final String type = getClaims(token).get("type", String.class);
-        if (type == null) {
-            throw new TokenIsntValidException("Missing token type");
+    public Claims readToken(final String token, final TypeToken expectedType) {
+        final Claims claims = parser.parseSignedClaims(token).getPayload();
+        if (!expectedType.name().equals(claims.get("type", String.class))) {
+            throw new TokenIsntValidException("Unexpected token type");
         }
-        return type;
-    }
-
-    public String getEmail(final String token) {
-        final String email = getClaims(token).getSubject();
+        final String email = claims.getSubject();
         if (email == null || email.isBlank()) {
             throw new TokenIsntValidException("Missing token subject");
         }
-        return email;
+        return claims;
     }
 
-    public Date getExpirationDateFromToken(final String token) {
-        return getClaims(token).getExpiration();
-    }
-
-    private Claims getClaims(final String token) {
-        return Jwts.parser()
-                .verifyWith(secretKey)
-                .build()
-                .parseSignedClaims(token)
-                .getPayload();
+    public void requireCurrentUser(final Claims claims, final User user) {
+        final String userId = claims.get("userId", String.class);
+        final Long version = claims.get("authVersion", Long.class);
+        if (!user.getId().equals(userId) || version == null ||
+                user.getAuthVersion() != version) {
+            throw new TokenIsntValidException("Token is no longer valid");
+        }
     }
 }

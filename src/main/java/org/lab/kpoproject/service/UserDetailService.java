@@ -1,7 +1,7 @@
 package org.lab.kpoproject.service;
 
+import org.lab.kpoproject.entity.User;
 import org.lab.kpoproject.repository.UserRepository;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
@@ -15,7 +15,7 @@ public class UserDetailService implements UserDetailsService {
     }
 
     @Override
-    public UserDetails loadUserByUsername(final String email)
+    public User loadUserByUsername(final String email)
             throws UsernameNotFoundException {
         return rep.findByEmail(email).orElseThrow(
                 () -> new UsernameNotFoundException(email));
