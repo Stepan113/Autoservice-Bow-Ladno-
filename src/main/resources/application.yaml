@@ -1,31 +1,35 @@
 spring:
+  config:
+    import: optional:file:.env[.properties]
   application:
     name: kpoproject
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/autoservice}
-    username: ${SPRING_DATASOURCE_USERNAME:admin}
-    password: ${SPRING_DATASOURCE_PASSWORD:password}
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:autoservice}
+    username: ${DB_USER:admin}
+    password: ${DB_PASSWORD:password}
   rabbitmq:
-    host: ${SPRING_RABBITMQ_HOST:localhost}
-    port: ${SPRING_RABBITMQ_PORT:5672}
-    username: ${SPRING_RABBITMQ_USERNAME:admin}
-    password: ${SPRING_RABBITMQ_PASSWORD:password}
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:admin}
+    password: ${RABBITMQ_PASSWORD:password}
   data:
     redis:
-      port: ${SPRING_REDIS_PORT:6379}
-      host: ${SPRING_REDIS_HOST:localhost}
-      database: ${SPRING_REDIS_DATABASE:0}
+      port: ${REDIS_PORT:6379}
+      host: ${REDIS_HOST:localhost}
+      database: ${REDIS_DATABASE:0}
+      connect-timeout: 2s
+      timeout: 2s
   mail:
-    host: ${SPRING_MAIL_HOST:smtp.mail.ru}
-    username: ${SPRING_MAIL_USERNAME}
-    password: ${SPRING_MAIL_PASSWORD}
-    port: ${SPRING_MAIL_PORT:465}
+    host: ${SPRING_MAIL_HOST:localhost}
+    username: ${SPRING_MAIL_USERNAME:}
+    password: ${SPRING_MAIL_PASSWORD:}
+    port: ${SPRING_MAIL_PORT:1025}
     properties:
       mail:
         smtp:
-          auth: true
+          auth: ${SPRING_MAIL_AUTH:false}
           ssl:
-            enable: true
+            enable: ${SPRING_MAIL_SSL:false}
           connectiontimeout: 5000
           timeout: 5000
           writetimeout: 5000
@@ -35,7 +39,17 @@ spring:
       ddl-auto: validate
 
 jwt:
-  secret: ${JWT_SECRET:change-me}
+  secret: ${JWT_SECRET:}
   accessTokenLifetime: ${ACCESS_TOKEN_LIFETIME:1}
   refreshTokenLifetime: ${REFRESH_TOKEN_LIFETIME:240}
+
+auth:
+  cookie-secure: ${AUTH_COOKIE_SECURE:false}
+
+bootstrap:
+  admin:
+    enabled: ${BOOTSTRAP_ADMIN_ENABLED:false}
+    email: ${BOOTSTRAP_ADMIN_EMAIL:}
+    password: ${BOOTSTRAP_ADMIN_PASSWORD:}
+    fio: ${BOOTSTRAP_ADMIN_FIO:Initial administrator}
 
