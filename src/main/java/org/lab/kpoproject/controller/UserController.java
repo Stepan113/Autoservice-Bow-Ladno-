@@ -9,12 +9,15 @@ import org.lab.kpoproject.dto.UserResponse;
 import org.lab.kpoproject.entity.User;
 import org.lab.kpoproject.service.UserProfileService;
 import org.lab.kpoproject.utils.RefreshCookie;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -43,5 +46,14 @@ public class UserController {
             response.setHeader("X-Reauthentication-Required", "true");
         }
         return profile;
+    }
+
+    @DeleteMapping
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteProfile(
+            @AuthenticationPrincipal final User user,
+            final HttpServletResponse response) {
+        service.deleteProfile(user);
+        response.addCookie(refreshCookie.expired());
     }
 }

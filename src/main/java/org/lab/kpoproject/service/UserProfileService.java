@@ -39,6 +39,14 @@ public class UserProfileService {
         return mapper.toDto(user);
     }
 
+    @Transactional
+    public void deleteProfile(final User principal) {
+        final User user = findCurrentUserForUpdate(principal);
+        rep.delete(user);
+        rep.flush();
+        redisUtils.delete(user.getId(), user.getAuthVersion());
+    }
+
     private User findCurrentUserForUpdate(final User principal) {
         return rep.findForUpdate(principal.getId())
                 .filter(user -> user.getAuthVersion() ==
