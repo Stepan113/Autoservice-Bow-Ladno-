@@ -1,0 +1,60 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-repair-requests
+      author: shaman_stepan
+      changes:
+        - createTable:
+            tableName: repair_requests
+            columns:
+              - column:
+                  name: id
+                  type: VARCHAR(255)
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_repair_requests
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: VARCHAR(255)
+              - column:
+                  name: vehicle
+                  type: VARCHAR(120)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description
+                  type: VARCHAR(2000)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: VARCHAR(24)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            constraintName: fk_repair_requests_owner
+            baseTableName: repair_requests
+            baseColumnNames: owner_id
+            referencedTableName: users
+            referencedColumnNames: id
+            onDelete: SET NULL
+        - createIndex:
+            tableName: repair_requests
+            indexName: ix_repair_requests_owner_created
+            columns:
+              - column:
+                  name: owner_id
+              - column:
+                  name: created_at
+              - column:
+                  name: id
