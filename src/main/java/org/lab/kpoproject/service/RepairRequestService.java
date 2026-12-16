@@ -50,6 +50,23 @@ public class RepairRequestService {
         return mapper.toDto(findOwnRequest(principal.getId(), id));
     }
 
+    @Transactional
+    public RepairRequestResponse update(
+            final User principal, final String id,
+            final RepairRequestInput input) {
+        final User owner = lockOwner(principal);
+        final RepairRequest request = findOwnRequest(owner.getId(), id);
+        mapper.update(input, request);
+        request.setUpdatedAt(Instant.now());
+        return mapper.toDto(request);
+    }
+
+    @Transactional
+    public void delete(final User principal, final String id) {
+        final User owner = lockOwner(principal);
+        requests.delete(findOwnRequest(owner.getId(), id));
+    }
+
     private RepairRequest findOwnRequest(
             final String ownerId, final String id) {
         return requests.findByIdAndOwnerId(id, ownerId)
