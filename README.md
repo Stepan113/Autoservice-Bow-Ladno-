@@ -301,6 +301,25 @@ psql -h localhost -U admin -d autoservice_demo -f docs/examples/warehouse-parts.
 | `409` | Email уже занят |
 | `503` | Недоступен Redis или почтовый сервер |
 
+## Выпуск версии
+
+CI запускается при открытии и обновлении PR в `master`. Чтобы выпустить
+версию после слияния, поставьте тег формата `vMAJOR.MINOR.PATCH` на нужный
+коммит в `master` и отправьте тег на GitHub. Например:
+
+```bash
+git switch master
+git pull --ff-only origin master
+git tag -a v0.1.0 -m "Release v0.1.0"
+git push origin refs/tags/v0.1.0
+```
+
+Workflow `Release` запускает Checkstyle и тесты и собирает `app.jar`.
+После успешных проверок он публикует в GHCR образ с этим же JAR под
+тегом версии, например `ghcr.io/stepan113/autoservice-bow-ladno:v0.1.0`,
+и обновляет тег `latest`. Затем GitHub создаёт релиз для `v0.1.0`,
+генерирует заметки и прикрепляет `app.jar` для скачивания.
+
 ## Проверка первого этапа
 
 После настройки окружения и создания первого ADMIN:
