@@ -1,5 +1,6 @@
 package org.lab.kpoproject.controller;
 
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import org.lab.kpoproject.Constant;
 import org.lab.kpoproject.dto.NewAdminRequest;
 import org.lab.kpoproject.service.AdminService;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping(Constant.API + "/admin")
+@SecurityRequirement(name = "bearerAuth")
 public class AdminController {
 
     private final AdminService service;
