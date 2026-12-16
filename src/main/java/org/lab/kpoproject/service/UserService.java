@@ -1,7 +1,7 @@
 package org.lab.kpoproject.service;
 
 import io.jsonwebtoken.Claims;
-import jakarta.servlet.http.Cookie;
+import lombok.RequiredArgsConstructor;
 import org.lab.kpoproject.dto.auth.ResponseToken;
 import org.lab.kpoproject.dto.auth.SignInRequest;
 import org.lab.kpoproject.dto.auth.SignUpRequest;
@@ -12,14 +12,15 @@ import org.lab.kpoproject.exception.TokenIsntValidException;
 import org.lab.kpoproject.exception.TokenNotEqualsException;
 import org.lab.kpoproject.mapper.UserMapper;
 import org.lab.kpoproject.repository.UserRepository;
+import org.lab.kpoproject.utils.RefreshCookie;
 import org.lab.kpoproject.utils.jwt.JwtUtils;
 import org.lab.kpoproject.utils.redis.RedisUtils;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class UserService {
 
     private final UserRepository rep;
@@ -27,22 +28,7 @@ public class UserService {
     private final AuthenticationManager manager;
     private final JwtUtils utils;
     private final RedisUtils redisUtils;
-    private final boolean cookieSecure;
-
-    public UserService(
-            final UserRepository rep,
-            final UserMapper mapper,
-            final AuthenticationManager manager,
-            final JwtUtils utils,
-            final RedisUtils redisUtils,
-            @Value("${auth.cookie-secure:false}") final boolean cookieSecure) {
-        this.rep = rep;
-        this.mapper = mapper;
-        this.manager = manager;
-        this.utils = utils;
-        this.redisUtils = redisUtils;
-        this.cookieSecure = cookieSecure;
-    }
+    private final RefreshCookie refreshCookie;
 
     public boolean registration(final SignUpRequest signUp) {
         if (rep.findByEmail(signUp.getEmail()).isPresent()) {
@@ -63,7 +49,8 @@ public class UserService {
         final String refreshToken = utils.generateToken(
                 user, TypeToken.REFRESH);
         redisUtils.save(user.getId(), user.getAuthVersion(), refreshToken);
-        return new ResponseToken(accessToken, refreshCookie(refreshToken));
+        return new ResponseToken(
+                accessToken, refreshCookie.create(refreshToken));
     }
 
     public ResponseToken reload(final String refreshToken) {
@@ -80,15 +67,7 @@ public class UserService {
             throw new TokenNotEqualsException("Refresh token mismatch");
         }
         final String accessToken = utils.generateToken(user, TypeToken.ACCESS);
-        return new ResponseToken(accessToken, refreshCookie(refreshToken));
-    }
-
-    private Cookie refreshCookie(final String token) {
-        final Cookie cookie = new Cookie("refresh_token", token);
-        cookie.setHttpOnly(true);
-        cookie.setSecure(cookieSecure);
-        cookie.setPath("/");
-        cookie.setAttribute("SameSite", "Lax");
-        return cookie;
+        return new ResponseToken(
+                accessToken, refreshCookie.create(refreshToken));
     }
 }
