@@ -63,8 +63,7 @@ public class RepairRequestService {
     public RepairRequestResponse update(
             final User principal, final String id,
             final RepairRequestInput input) {
-        final User owner = lockOwner(principal);
-        final RepairRequest request = findOwnRequest(owner.getId(), id);
+        final RepairRequest request = lockOwnRequest(principal, id);
         mapper.update(input, request);
         request.setUpdatedAt(Instant.now());
         return mapper.toDto(request);
@@ -72,13 +71,19 @@ public class RepairRequestService {
 
     @Transactional
     public void delete(final User principal, final String id) {
-        final User owner = lockOwner(principal);
-        requests.delete(findOwnRequest(owner.getId(), id));
+        requests.delete(lockOwnRequest(principal, id));
     }
 
     private RepairRequest findOwnRequest(
             final String ownerId, final String id) {
         return requests.findByIdAndOwnerId(id, ownerId)
+                .orElseThrow(EntityNotFoundException::new);
+    }
+
+    private RepairRequest lockOwnRequest(
+            final User principal, final String id) {
+        final User owner = lockOwner(principal);
+        return requests.findForUpdateByIdAndOwnerId(id, owner.getId())
                 .orElseThrow(EntityNotFoundException::new);
     }
 
