@@ -1,6 +1,7 @@
 package org.lab.kpoproject.service;
 
 import lombok.RequiredArgsConstructor;
+import org.lab.kpoproject.dto.ChangePasswordRequest;
 import org.lab.kpoproject.dto.UpdateUserRequest;
 import org.lab.kpoproject.dto.UserResponse;
 import org.lab.kpoproject.entity.User;
@@ -9,6 +10,8 @@ import org.lab.kpoproject.exception.TokenIsntValidException;
 import org.lab.kpoproject.mapper.UserMapper;
 import org.lab.kpoproject.repository.UserRepository;
 import org.lab.kpoproject.utils.redis.RedisUtils;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +22,7 @@ public class UserProfileService {
     private final UserRepository rep;
     private final UserMapper mapper;
     private final RedisUtils redisUtils;
+    private final PasswordEncoder encoder;
 
     public UserResponse getProfile(final User user) {
         return mapper.toDto(user);
@@ -28,7 +32,8 @@ public class UserProfileService {
     public UserResponse updateProfile(
             final User principal, final UpdateUserRequest request) {
         final User user = findCurrentUserForUpdate(principal);
-        final boolean emailChanged = !user.getEmail().equals(request.getEmail());
+        final boolean emailChanged =
+                !user.getEmail().equals(request.getEmail());
         if (emailChanged && rep.findByEmail(request.getEmail()).isPresent()) {
             throw new EmailAlreadyExistsException();
         }
@@ -45,6 +50,18 @@ public class UserProfileService {
         rep.delete(user);
         rep.flush();
         redisUtils.delete(user.getId(), user.getAuthVersion());
+    }
+
+    @Transactional
+    public void changePassword(
+            final User principal, final ChangePasswordRequest request) {
+        final User user = findCurrentUserForUpdate(principal);
+        if (!encoder.matches(
+                request.getCurrentPassword(), user.getPassword())) {
+            throw new BadCredentialsException("Incorrect current password");
+        }
+        user.setPassword(encoder.encode(request.getNewPassword()));
+        revokeSession(user);
     }
 
     private User findCurrentUserForUpdate(final User principal) {

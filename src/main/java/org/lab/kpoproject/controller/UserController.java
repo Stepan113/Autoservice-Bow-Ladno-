@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.lab.kpoproject.Constant;
+import org.lab.kpoproject.dto.ChangePasswordRequest;
 import org.lab.kpoproject.dto.UpdateUserRequest;
 import org.lab.kpoproject.dto.UserResponse;
 import org.lab.kpoproject.entity.User;
@@ -54,6 +55,16 @@ public class UserController {
             @AuthenticationPrincipal final User user,
             final HttpServletResponse response) {
         service.deleteProfile(user);
+        response.addCookie(refreshCookie.expired());
+    }
+
+    @PutMapping("/password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void changePassword(
+            @AuthenticationPrincipal final User user,
+            @Validated @RequestBody final ChangePasswordRequest request,
+            final HttpServletResponse response) {
+        service.changePassword(user, request);
         response.addCookie(refreshCookie.expired());
     }
 }
