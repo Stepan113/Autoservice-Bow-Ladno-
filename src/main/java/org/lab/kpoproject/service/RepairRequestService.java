@@ -1,0 +1,66 @@
+package org.lab.kpoproject.service;
+
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
+import org.lab.kpoproject.dto.RepairRequestInput;
+import org.lab.kpoproject.dto.RepairRequestResponse;
+import org.lab.kpoproject.entity.RepairRequest;
+import org.lab.kpoproject.entity.User;
+import org.lab.kpoproject.exception.TokenIsntValidException;
+import org.lab.kpoproject.mapper.RepairRequestMapper;
+import org.lab.kpoproject.repository.RepairRequestRepository;
+import org.lab.kpoproject.repository.UserRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class RepairRequestService {
+
+    private final RepairRequestRepository requests;
+    private final UserRepository users;
+    private final RepairRequestMapper mapper;
+
+    @Transactional
+    public RepairRequestResponse create(
+            final User principal, final RepairRequestInput input) {
+        final User owner = lockOwner(principal);
+        final Instant now = Instant.now();
+        final RepairRequest request = new RepairRequest();
+        request.setOwner(owner);
+        request.setCreatedAt(now);
+        request.setUpdatedAt(now);
+        mapper.update(input, request);
+        return mapper.toDto(requests.save(request));
+    }
+
+    public Page<RepairRequestResponse> getPage(
+            final User principal, final Pageable pageable) {
+        return requests.findAllByOwnerId(principal.getId(), pageable)
+                .map(mapper::toDto);
+    }
+
+    public RepairRequestResponse getById(
+            final User principal, final String id) {
+        return mapper.toDto(findOwnRequest(principal.getId(), id));
+    }
+
+    private RepairRequest findOwnRequest(
+            final String ownerId, final String id) {
+        return requests.findByIdAndOwnerId(id, ownerId)
+                .orElseThrow(EntityNotFoundException::new);
+    }
+
+    private User lockOwner(final User principal) {
+        return users.findForUpdate(principal.getId())
+                .filter(user -> user.getAuthVersion() ==
+                        principal.getAuthVersion())
+                .orElseThrow(() -> new TokenIsntValidException(
+                        "Token is no longer valid"));
+    }
+}
