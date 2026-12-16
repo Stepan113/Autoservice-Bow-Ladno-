@@ -1,12 +1,12 @@
 package org.lab.kpoproject.service;
 
-import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.http.Cookie;
 import org.lab.kpoproject.dto.auth.ResponseToken;
 import org.lab.kpoproject.dto.auth.SignInRequest;
 import org.lab.kpoproject.dto.auth.SignUpRequest;
 import org.lab.kpoproject.entity.TypeToken;
 import org.lab.kpoproject.entity.User;
+import org.lab.kpoproject.exception.EmailAlreadyExistsException;
 import org.lab.kpoproject.exception.TokenIsntValidException;
 import org.lab.kpoproject.exception.TokenNotEqualsException;
 import org.lab.kpoproject.mapper.UserMapper;
@@ -14,6 +14,7 @@ import org.lab.kpoproject.repository.UserRepository;
 import org.lab.kpoproject.utils.jwt.JwtUtils;
 import org.lab.kpoproject.utils.redis.RedisUtils;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -44,8 +45,7 @@ public class UserService {
 
     public boolean registration(final SignUpRequest signUp) {
         if (rep.findByEmail(signUp.getEmail()).isPresent()) {
-            throw new IllegalArgumentException(
-                    "Пользователь с такой почтой уже есть!");
+            throw new EmailAlreadyExistsException();
         }
         final User user = mapper.toEntity(signUp);
         rep.save(user);
@@ -53,15 +53,13 @@ public class UserService {
     }
 
     public ResponseToken login(final SignInRequest request) {
-        final User user = rep.findByEmail(request.getEmail())
-                .orElseThrow(() -> new EntityNotFoundException(
-                        "Пользователя с такой почтой не существует! " +
-                                "Зарегистрируйтесь!"));
-
         final Authentication auth = manager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         request.getEmail(), request.getPassword()));
         SecurityContextHolder.getContext().setAuthentication(auth);
+        final User user = rep.findByEmail(request.getEmail())
+                .orElseThrow(() -> new BadCredentialsException(
+                        "Invalid credentials"));
         final String accessToken = utils.generateToken(
                 request.getEmail(), user.getRole(), TypeToken.ACCESS);
         final String refreshToken;
@@ -95,7 +93,8 @@ public class UserService {
         final String tokenFromRedis = redisUtils.get(email);
         if (tokenFromRedis.equals(refreshToken)) {
             final User user = rep.findByEmail(email).orElseThrow(
-                    EntityNotFoundException::new);
+                    () -> new TokenIsntValidException(
+                            "Unknown token subject"));
             final String newAccessToken = utils.generateToken(
                     email, user.getRole(), TypeToken.ACCESS);
             final ResponseToken response = new ResponseToken();
