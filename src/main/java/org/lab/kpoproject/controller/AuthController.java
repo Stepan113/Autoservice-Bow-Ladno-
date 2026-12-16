@@ -38,7 +38,8 @@ public class AuthController {
 
     @PostMapping("/reload")
     public String reload(
-            @CookieValue("refresh_token") final String refreshToken,
+            @CookieValue(value = "refresh_token", required = false)
+            final String refreshToken,
             final HttpServletResponse response) {
         final ResponseToken token = service
                 .reload(refreshToken);

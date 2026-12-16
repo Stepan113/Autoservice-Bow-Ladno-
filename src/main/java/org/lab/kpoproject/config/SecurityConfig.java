@@ -1,11 +1,16 @@
 package org.lab.kpoproject.config;
 
+import io.swagger.v3.oas.annotations.enums.SecuritySchemeType;
+import io.swagger.v3.oas.annotations.security.SecurityScheme;
+import jakarta.servlet.DispatcherType;
 import org.lab.kpoproject.Constant;
 import org.lab.kpoproject.entity.Role;
+import org.lab.kpoproject.utils.SecurityResponseWriter;
 import org.lab.kpoproject.utils.jwt.JwtFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -20,16 +25,21 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 @Configuration
 @EnableWebSecurity
+@SecurityScheme(name = "bearerAuth", type = SecuritySchemeType.HTTP,
+        scheme = "bearer", bearerFormat = "JWT")
 public class SecurityConfig {
 
     private final AuthenticationConfiguration config;
     private final JwtFilter filter;
+    private final SecurityResponseWriter writer;
 
     public SecurityConfig(
             final AuthenticationConfiguration config,
-            final JwtFilter filter) {
+            final JwtFilter filter,
+            final SecurityResponseWriter writer) {
         this.config = config;
         this.filter = filter;
+        this.writer = writer;
     }
 
     @Bean
@@ -43,6 +53,8 @@ public class SecurityConfig {
                         ))
                 .authorizeHttpRequests(auth ->
                         auth
+                                .dispatcherTypeMatchers(DispatcherType.ERROR)
+                                .permitAll()
                                 .requestMatchers(
                                         "/admin/**",
                                         Constant.API + "/admin/**"
@@ -52,14 +64,21 @@ public class SecurityConfig {
                                         "/login",
                                         "/registration",
                                         "/reload",
-                                        "/test/**",
-                                        "/h2-console/**",
-                                        "/swagger-ui/**"
+                                        "/swagger-ui/**",
+                                        "/swagger-ui.html",
+                                        "/v3/api-docs/**"
                                 ).permitAll()
                                 .requestMatchers(Constant.API + "/**")
                                 .hasAnyRole(Role.ADMIN.name(), Role.USER.name())
                                 .anyRequest().authenticated()
-                ).logout(AbstractHttpConfigurer::disable)
+                ).exceptionHandling(exceptions -> exceptions
+                        .authenticationEntryPoint((request, response, e) ->
+                                writer.write(response, HttpStatus.UNAUTHORIZED,
+                                        "Требуется авторизация"))
+                        .accessDeniedHandler((request, response, e) ->
+                                writer.write(response, HttpStatus.FORBIDDEN,
+                                        "Недостаточно прав")))
+                .logout(AbstractHttpConfigurer::disable)
                 .headers(headers ->
                         headers.frameOptions(HeadersConfigurer
                                 .FrameOptionsConfig::sameOrigin));

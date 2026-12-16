@@ -21,18 +21,20 @@ public class RedisUtils {
 
     public boolean add(final String email, final String token) {
         final String key = PREFIX + email;
-        if (template.hasKey(key)) {
-            return false;
-        }
+        return Boolean.TRUE.equals(template.opsForValue()
+                .setIfAbsent(key, token, Duration.ofMinutes(ttl)));
+    }
 
-        template.opsForValue().set(key, token, Duration.ofMinutes(ttl));
-        return true;
+    public void save(final String email, final String token) {
+        template.opsForValue().set(
+                PREFIX + email, token, Duration.ofMinutes(ttl));
     }
 
     public String get(final String email) {
         final String key = PREFIX + email;
-        if (template.hasKey(key)) {
-            return template.opsForValue().get(key);
+        final String token = template.opsForValue().get(key);
+        if (token != null) {
+            return token;
         }
         throw new KeyNotFoundException("Ключ с email = " +
                 email + " не найден");
@@ -40,24 +42,17 @@ public class RedisUtils {
 
     public boolean update(final String key, final String value) {
         final String newKey = PREFIX + key;
-        if (template.hasKey(newKey)) {
-            template.opsForValue().set(newKey, value);
-            return true;
-        }
-        return false;
+        return Boolean.TRUE.equals(template.opsForValue()
+                .setIfPresent(newKey, value, Duration.ofMinutes(ttl)));
     }
 
     public boolean exist(final String email) {
-        return template.hasKey(PREFIX + email);
+        return Boolean.TRUE.equals(template.hasKey(PREFIX + email));
     }
 
     public boolean delete(final String email) {
         final String key = PREFIX + email;
-        if (!template.hasKey(key)) {
-            return false;
-        }
-        template.delete(key);
-        return true;
+        return Boolean.TRUE.equals(template.delete(key));
     }
 
 }
