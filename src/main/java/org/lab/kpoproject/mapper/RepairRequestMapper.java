@@ -1,5 +1,6 @@
 package org.lab.kpoproject.mapper;
 
+import org.lab.kpoproject.dto.AdminRepairRequestResponse;
 import org.lab.kpoproject.dto.RepairRequestInput;
 import org.lab.kpoproject.dto.RepairRequestResponse;
 import org.lab.kpoproject.entity.RepairRequest;
@@ -12,6 +13,11 @@ import org.mapstruct.MappingTarget;
 public interface RepairRequestMapper {
 
     RepairRequestResponse toDto(RepairRequest request);
+
+    @Mapping(target = "ownerId", source = "owner.id")
+    @Mapping(target = "ownerFio", source = "owner.fio")
+    @Mapping(target = "ownerEmail", source = "owner.email")
+    AdminRepairRequestResponse toAdminDto(RepairRequest request);
 
     @BeanMapping(ignoreByDefault = true)
     @Mapping(target = "vehicle", source = "vehicle")
