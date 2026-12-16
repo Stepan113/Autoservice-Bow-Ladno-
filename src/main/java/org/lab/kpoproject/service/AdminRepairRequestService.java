@@ -3,14 +3,18 @@ package org.lab.kpoproject.service;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
+import org.lab.kpoproject.dto.AdminRepairRequestInput;
 import org.lab.kpoproject.dto.AdminRepairRequestResponse;
 import org.lab.kpoproject.entity.RepairRequest;
 import org.lab.kpoproject.entity.RepairRequestStatus;
+import org.lab.kpoproject.exception.InvalidRepairStatusTransitionException;
 import org.lab.kpoproject.mapper.RepairRequestMapper;
 import org.lab.kpoproject.repository.RepairRequestRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
 
 @Service
 @RequiredArgsConstructor
@@ -34,5 +38,30 @@ public class AdminRepairRequestService {
         final RepairRequest request = requests.findById(id)
                 .orElseThrow(EntityNotFoundException::new);
         return mapper.toAdminDto(request);
+    }
+
+    @Transactional
+    public AdminRepairRequestResponse update(
+            final String id, final AdminRepairRequestInput input) {
+        final RepairRequest request = lockRequest(id);
+        final RepairRequestStatus current = request.getStatus();
+        final RepairRequestStatus next = input.getStatus();
+        if (!current.canChangeTo(next)) {
+            throw new InvalidRepairStatusTransitionException(current, next);
+        }
+        mapper.update(input, request);
+        request.setStatus(next);
+        request.setUpdatedAt(Instant.now());
+        return mapper.toAdminDto(request);
+    }
+
+    @Transactional
+    public void delete(final String id) {
+        requests.delete(lockRequest(id));
+    }
+
+    private RepairRequest lockRequest(final String id) {
+        return requests.findForUpdate(id)
+                .orElseThrow(EntityNotFoundException::new);
     }
 }

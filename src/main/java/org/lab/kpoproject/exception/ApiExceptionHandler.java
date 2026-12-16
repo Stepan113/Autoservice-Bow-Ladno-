@@ -46,6 +46,12 @@ public class ApiExceptionHandler {
                 "Пользователь с такой почтой уже есть");
     }
 
+    @ExceptionHandler(InvalidRepairStatusTransitionException.class)
+    public ResponseEntity<ResponseMessage> invalidRepairStatus(
+            final InvalidRepairStatusTransitionException e) {
+        return response(HttpStatus.CONFLICT, e.getMessage());
+    }
+
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<ResponseMessage> authentication() {
         return response(HttpStatus.UNAUTHORIZED,
