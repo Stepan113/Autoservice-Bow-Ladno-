@@ -1,0 +1,14 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-users-auth-version
+      author: shaman_stepan
+      changes:
+        - addColumn:
+            tableName: users
+            columns:
+              - column:
+                  name: auth_version
+                  type: BIGINT
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false

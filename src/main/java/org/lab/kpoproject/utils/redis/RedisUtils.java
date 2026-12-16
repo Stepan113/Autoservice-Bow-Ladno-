@@ -9,7 +9,7 @@ import java.time.Duration;
 
 @Component
 public class RedisUtils {
-    private static final String PREFIX = "refresh_token: ";
+    private static final String PREFIX = "refresh_token:user:";
     private final StringRedisTemplate template;
 
     @Value("${jwt.refreshTokenLifetime}")
@@ -19,40 +19,25 @@ public class RedisUtils {
         this.template = template;
     }
 
-    public boolean add(final String email, final String token) {
-        final String key = PREFIX + email;
-        return Boolean.TRUE.equals(template.opsForValue()
-                .setIfAbsent(key, token, Duration.ofMinutes(ttl)));
-    }
-
-    public void save(final String email, final String token) {
+    public void save(
+            final String userId, final long version, final String token) {
         template.opsForValue().set(
-                PREFIX + email, token, Duration.ofMinutes(ttl));
+                key(userId, version), token, Duration.ofMinutes(ttl));
     }
 
-    public String get(final String email) {
-        final String key = PREFIX + email;
-        final String token = template.opsForValue().get(key);
-        if (token != null) {
-            return token;
+    public String get(final String userId, final long version) {
+        final String token = template.opsForValue().get(key(userId, version));
+        if (token == null) {
+            throw new KeyNotFoundException("Refresh token not found");
         }
-        throw new KeyNotFoundException("Ключ с email = " +
-                email + " не найден");
+        return token;
     }
 
-    public boolean update(final String key, final String value) {
-        final String newKey = PREFIX + key;
-        return Boolean.TRUE.equals(template.opsForValue()
-                .setIfPresent(newKey, value, Duration.ofMinutes(ttl)));
+    public void delete(final String userId, final long version) {
+        template.delete(key(userId, version));
     }
 
-    public boolean exist(final String email) {
-        return Boolean.TRUE.equals(template.hasKey(PREFIX + email));
+    private String key(final String userId, final long version) {
+        return PREFIX + userId + ":" + version;
     }
-
-    public boolean delete(final String email) {
-        final String key = PREFIX + email;
-        return Boolean.TRUE.equals(template.delete(key));
-    }
-
 }

@@ -5,6 +5,7 @@ import org.lab.kpoproject.dto.auth.ResponseToken;
 import org.lab.kpoproject.dto.auth.SignInRequest;
 import org.lab.kpoproject.dto.auth.SignUpRequest;
 import org.lab.kpoproject.service.UserService;
+import org.lab.kpoproject.utils.RefreshCookie;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -38,7 +39,7 @@ public class AuthController {
 
     @PostMapping("/reload")
     public String reload(
-            @CookieValue(value = "refresh_token", required = false)
+            @CookieValue(value = RefreshCookie.NAME, required = false)
             final String refreshToken,
             final HttpServletResponse response) {
         final ResponseToken token = service

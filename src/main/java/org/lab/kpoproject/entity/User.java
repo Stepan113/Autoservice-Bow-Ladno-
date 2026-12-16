@@ -32,9 +32,16 @@ public class User implements UserDetails {
     private String email;
     private String password;
 
+    @Column(nullable = false)
+    private long authVersion;
+
     @Enumerated(value = EnumType.STRING)
     @Column
     private Role role = Role.USER;
+
+    public void invalidateTokens() {
+        authVersion++;
+    }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
