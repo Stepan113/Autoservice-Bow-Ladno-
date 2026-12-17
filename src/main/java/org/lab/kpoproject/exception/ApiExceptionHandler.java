@@ -3,6 +3,7 @@ package org.lab.kpoproject.exception;
 import io.jsonwebtoken.JwtException;
 import jakarta.persistence.EntityNotFoundException;
 import org.lab.kpoproject.dto.ResponseMessage;
+import org.springframework.amqp.AmqpException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.QueryTimeoutException;
 import org.springframework.data.redis.RedisConnectionFailureException;
@@ -74,7 +75,7 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler({
         RedisConnectionFailureException.class, QueryTimeoutException.class,
-        MailException.class
+        MailException.class, AmqpException.class
     })
     public ResponseEntity<ResponseMessage> unavailable() {
         return response(HttpStatus.SERVICE_UNAVAILABLE,
