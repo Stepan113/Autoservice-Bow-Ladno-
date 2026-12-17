@@ -113,7 +113,8 @@ class AccountsApiTest extends FastApiTest {
                 .andExpect(cookie().maxAge(RefreshCookie.NAME, 0));
         mvc.perform(bearer(get(PROFILE), access))
                 .andExpect(status().isUnauthorized());
-        mvc.perform(json(post("/login"), CREDENTIALS.formatted(email, PASSWORD)))
+        mvc.perform(json(post("/login"),
+                        CREDENTIALS.formatted(email, PASSWORD)))
                 .andExpect(status().isUnauthorized());
         final String newAccess = mvc.perform(json(post("/login"),
                         CREDENTIALS.formatted(email, "NewPassword123!")))

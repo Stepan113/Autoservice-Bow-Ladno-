@@ -66,7 +66,8 @@ class OrdersReportApiTest extends FastApiTest {
                 .andExpect(status().isAccepted());
         final var message = ArgumentCaptor.forClass(OrdersReportEmail.class);
         verify(publisher).publish(message.capture());
-        assertThat(message.getValue().email()).isEqualTo("recipient@example.test");
+        assertThat(message.getValue().email())
+                .isEqualTo("recipient@example.test");
         assertThat(message.getValue().csv()).isEqualTo(csv);
     }
 

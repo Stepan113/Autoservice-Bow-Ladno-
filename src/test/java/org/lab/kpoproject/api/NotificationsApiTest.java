@@ -1,10 +1,13 @@
 package org.lab.kpoproject.api;
 
+import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
 import org.lab.kpoproject.dto.EmailNotification;
 import org.lab.kpoproject.entity.Role;
 import org.mockito.ArgumentCaptor;
 import org.springframework.amqp.AmqpException;
+
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -13,7 +16,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class NotificationsApiTest extends FastApiTest {
@@ -30,11 +32,13 @@ class NotificationsApiTest extends FastApiTest {
         final String admin = token(createAccount(Role.ADMIN));
         mvc.perform(bearer(get(NOTIFICATIONS + "/recipients"), token(first)))
                 .andExpect(status().isForbidden());
-        mvc.perform(bearer(get(NOTIFICATIONS + "/recipients")
-                        .param("size", "100"), admin))
-                .andExpect(jsonPath("$.content[*].id",
-                        org.hamcrest.Matchers.hasItems(
-                                first.getId(), second.getId())));
+        final String recipients = mvc.perform(bearer(
+                        get(NOTIFICATIONS + "/recipients")
+                                .param("size", "100"), admin))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        final List<String> ids = JsonPath.read(recipients, "$.content[*].id");
+        assertThat(ids).contains(first.getId(), second.getId());
         mvc.perform(bearer(json(post(NOTIFICATIONS),
                         BODY.formatted(first.getId(), second.getId())), admin))
                 .andExpect(status().isAccepted());

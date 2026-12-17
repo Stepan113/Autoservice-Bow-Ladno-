@@ -41,7 +41,8 @@ abstract class FastApiTest extends ApiTestSupport {
             return null;
         }).when(redis).save(anyString(), anyLong(), anyString());
         when(redis.get(anyString(), anyLong())).thenAnswer(call -> {
-            final var key = sessionKey(call.getArgument(0), call.getArgument(1));
+            final var key = sessionKey(
+                    call.getArgument(0), call.getArgument(1));
             if (!saved.containsKey(key)) {
                 throw new KeyNotFoundException("Missing session");
             }

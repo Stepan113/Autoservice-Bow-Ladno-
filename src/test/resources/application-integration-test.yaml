@@ -1,0 +1,30 @@
+spring:
+  datasource:
+    url: ${TEST_POSTGRES_URL}
+    username: ${TEST_POSTGRES_USER}
+    password: ${TEST_POSTGRES_PASSWORD}
+  rabbitmq:
+    host: 127.0.0.1
+    port: ${TEST_RABBITMQ_PORT}
+    username: ${TEST_RABBITMQ_USER}
+    password: ${TEST_RABBITMQ_PASSWORD}
+  data:
+    redis:
+      host: 127.0.0.1
+      port: ${TEST_REDIS_PORT}
+  mail:
+    host: 127.0.0.1
+    port: ${TEST_SMTP_PORT}
+    username: autoservice@example.test
+    properties:
+      mail:
+        smtp:
+          auth: false
+          ssl:
+            enable: false
+jwt:
+  secret: MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTIzNDU2Nzg5MDE=
+  accessTokenLifetime: 10
+bootstrap:
+  admin:
+    enabled: false

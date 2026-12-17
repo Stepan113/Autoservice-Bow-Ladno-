@@ -530,15 +530,37 @@ Workflow `Release` запускает Checkstyle и тесты и собирае
 8. Проверьте создание администратора: без токена — `401`, с USER — `403`, с ADMIN и рабочим SMTP — успех.
 9. Перезапустите приложение с bootstrap и убедитесь, что существующий ADMIN и его пароль не изменились.
 
-Проверки Gradle:
+## Автоматические тесты
+
+Проверки для локальной разработки:
 
 ```bash
-./gradlew checkAll bootJar
-./gradlew test jacocoTestReport
+./gradlew bootJar test checkAll
 ```
 
-Автоматизированные сценарии запланированы отдельным этапом. Сейчас Java-тестов
-в репозитории нет; `test NO-SOURCE` не подтверждает работоспособность API.
+Задача `test` запускает модульные тесты и сценарии MockMvc. HTTP-тесты
+используют настоящие контроллеры, Spring Security, Liquibase и H2 в памяти.
+Хранилище refresh-токенов и внешний почтовый транспорт подменены в тестах.
+
+Задача `integrationTest` запускается в CI с отдельной базой PostgreSQL,
+Redis, RabbitMQ и тестовым SMTP-приёмником Mailpit. В ней проверяются
+конкурентное списание последней детали, замена refresh-токена в Redis,
+доставка уведомления и CSV-вложения, а также очередь недоставленных писем.
+
+Для ручного интеграционного прогона передайте адрес тестовой БД
+(`TEST_POSTGRES_URL`), её логин и пароль
+(`TEST_POSTGRES_USER` и `TEST_POSTGRES_PASSWORD`), порты
+`TEST_REDIS_PORT`, `TEST_RABBITMQ_PORT` и `TEST_SMTP_PORT`,
+тестовые `TEST_RABBITMQ_USER` и `TEST_RABBITMQ_PASSWORD`, а также
+адрес HTTP API Mailpit (`TEST_MAILPIT_URL`).
+
+```bash
+./gradlew test integrationTest jacocoTestReport jacocoTestCoverageVerification
+```
+
+JUnit XML сохраняется в `build/test-results/`, HTML и XML JaCoCo —
+в `reports/jacoco/test/`. CI публикует эти отчёты и проверяет порог
+JaCoCo в 80% по покрытию инструкций.
 
 Генерация миграций по настроенной локальной базе:
 

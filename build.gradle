@@ -144,15 +144,23 @@ tasks.register('checkAll') {
 }
 
 // Блок для jacoco
+def integrationCoverage = layout.buildDirectory.file('jacoco/integrationTest.exec')
+
 jacocoTestReport {
     dependsOn test
+    mustRunAfter 'integrationTest'
+    executionData.from(integrationCoverage)
     reports {
         html.required = true
+        xml.required = true
         csv.required = false
     }
 }
 
 jacocoTestCoverageVerification {
+    dependsOn test
+    mustRunAfter 'integrationTest'
+    executionData.from(integrationCoverage)
     violationRules {
         rule {
             limit {

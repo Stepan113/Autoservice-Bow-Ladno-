@@ -96,10 +96,11 @@ class WarehouseApiTest extends FastApiTest {
     }
 
     @Test
-    void assignsConfiguredPartsAndDoesNotReturnConsumedStock() throws Exception {
+    void assignsConfiguredPartsAndRetainsConsumedStock() throws Exception {
         final String id = createRepair(token(createAccount(Role.USER)));
         final String partId = seedPart(5);
-        final String path = ADMIN_REQUESTS + "/" + id + "/assignments/automatic";
+        final String path = ADMIN_REQUESTS + "/" + id +
+                "/assignments/automatic";
         mvc.perform(bearer(get(WORK_TYPES), admin))
                 .andExpect(jsonPath("$[0].code").isNotEmpty());
         mvc.perform(bearer(json(put(WORK_TYPES + "/OIL_CHANGE/parts"), """

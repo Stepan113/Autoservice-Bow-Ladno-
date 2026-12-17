@@ -93,7 +93,8 @@ class RepairRequestsApiTest extends FastApiTest {
                 .andExpect(jsonPath("$.content[0].id").value(id))
                 .andExpect(jsonPath("$.page.totalElements").value(1));
 
-        final var notification = ArgumentCaptor.forClass(EmailNotification.class);
+        final var notification =
+                ArgumentCaptor.forClass(EmailNotification.class);
         verify(publisher).publish(notification.capture());
         verifyNoMoreInteractions(publisher);
         assertThat(notification.getValue().recipients())
