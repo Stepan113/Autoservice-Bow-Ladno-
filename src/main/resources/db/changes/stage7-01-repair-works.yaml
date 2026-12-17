@@ -1,0 +1,69 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-repair-works
+      author: shaman_stepan
+      changes:
+        - createTable:
+            tableName: work_types
+            columns:
+              - column:
+                  name: code
+                  type: VARCHAR(40)
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_work_types
+                    nullable: false
+              - column:
+                  name: name
+                  type: VARCHAR(160)
+                  constraints:
+                    nullable: false
+        - createTable:
+            tableName: repair_works
+            columns:
+              - column:
+                  name: id
+                  type: VARCHAR(255)
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_repair_works
+                    nullable: false
+              - column:
+                  name: repair_request_id
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: work_type_code
+                  type: VARCHAR(40)
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            constraintName: fk_repair_works_request
+            baseTableName: repair_works
+            baseColumnNames: repair_request_id
+            referencedTableName: repair_requests
+            referencedColumnNames: id
+            onDelete: CASCADE
+        - addForeignKeyConstraint:
+            constraintName: fk_repair_works_type
+            baseTableName: repair_works
+            baseColumnNames: work_type_code
+            referencedTableName: work_types
+            referencedColumnNames: code
+        - addUniqueConstraint:
+            constraintName: uq_repair_works_request_type
+            tableName: repair_works
+            columnNames: repair_request_id, work_type_code
+        - sql:
+            sql: >-
+              INSERT INTO work_types (code, name) VALUES
+                ('DIAGNOSTICS', 'Диагностика'),
+                ('OIL_CHANGE', 'Замена моторного масла'),
+                ('BRAKE_PAD_REPLACEMENT', 'Замена тормозных колодок'),
+                ('SPARK_PLUG_REPLACEMENT', 'Замена свечей зажигания')
+      rollback:
+        - dropTable:
+            tableName: repair_works
+        - dropTable:
+            tableName: work_types
