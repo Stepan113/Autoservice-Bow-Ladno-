@@ -5,26 +5,41 @@ import org.lab.kpoproject.dto.repair.RepairRequestInput;
 import org.lab.kpoproject.dto.repair.RepairRequestResponse;
 import org.lab.kpoproject.dto.report.OrdersReportRow;
 import org.lab.kpoproject.entity.RepairRequest;
-import org.mapstruct.BeanMapping;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.MappingTarget;
 
-@Mapper(componentModel = "spring")
-public interface RepairRequestMapper {
+public final class RepairRequestMapper {
 
-    RepairRequestResponse toDto(RepairRequest request);
+    private RepairRequestMapper() {
+    }
 
-    @Mapping(target = "ownerId", source = "owner.id")
-    @Mapping(target = "ownerFio", source = "owner.fio")
-    @Mapping(target = "ownerEmail", source = "owner.email")
-    AdminRepairRequestResponse toAdminDto(RepairRequest request);
+    public static RepairRequestResponse toDto(final RepairRequest request) {
+        return new RepairRequestResponse(
+                request.getId(), request.getVehicle(), request.getDescription(),
+                request.getStatus(), request.getCreatedAt(),
+                request.getUpdatedAt());
+    }
 
-    @BeanMapping(ignoreByDefault = true)
-    @Mapping(target = "vehicle", source = "vehicle")
-    @Mapping(target = "description", source = "description")
-    void update(RepairRequestInput input, @MappingTarget RepairRequest request);
+    public static AdminRepairRequestResponse toAdminDto(
+            final RepairRequest request) {
+        final var owner = request.getOwner();
+        return new AdminRepairRequestResponse(
+                request.getId(), request.getVehicle(), request.getDescription(),
+                request.getStatus(), request.getCreatedAt(),
+                request.getUpdatedAt(), owner == null ? null : owner.getId(),
+                owner == null ? null : owner.getFio(),
+                owner == null ? null : owner.getEmail());
+    }
 
-    @Mapping(target = "ownerFio", source = "owner.fio")
-    OrdersReportRow toReportRow(RepairRequest request);
+    public static void update(
+            final RepairRequestInput input, final RepairRequest request) {
+        request.setVehicle(input.getVehicle());
+        request.setDescription(input.getDescription());
+    }
+
+    public static OrdersReportRow toReportRow(final RepairRequest request) {
+        final var owner = request.getOwner();
+        return new OrdersReportRow(
+                request.getId(), request.getCreatedAt(), request.getUpdatedAt(),
+                request.getStatus(), request.getVehicle(),
+                owner == null ? null : owner.getFio());
+    }
 }

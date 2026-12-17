@@ -1,14 +1,18 @@
 package org.lab.kpoproject.dto.warehouse;
 
-import lombok.Data;
+import org.lab.kpoproject.entity.PurchaseRequest;
 
 import java.time.Instant;
 import java.util.List;
 
-@Data
-public class PurchaseRequestResponse {
+public record PurchaseRequestResponse(
+        String id, Instant createdAt, List<PurchaseRequestItemResponse> items) {
 
-    private String id;
-    private Instant createdAt;
-    private List<PurchaseRequestItemResponse> items;
+    public static PurchaseRequestResponse from(final PurchaseRequest request) {
+        return new PurchaseRequestResponse(request.getId(),
+                request.getCreatedAt(),
+                request.getItems().stream()
+                        .map(PurchaseRequestItemResponse::from)
+                        .toList());
+    }
 }

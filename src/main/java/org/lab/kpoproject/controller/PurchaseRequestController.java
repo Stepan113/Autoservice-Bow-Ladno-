@@ -31,7 +31,7 @@ public class PurchaseRequestController {
     public ResponseEntity<PurchaseRequestResponse> create(
             @Valid @RequestBody final PurchaseRequestInput input) {
         final PurchaseRequestResponse request = service.create(input);
-        final URI location = URI.create(PATH + "/" + request.getId());
+        final URI location = URI.create(PATH + "/" + request.id());
         return ResponseEntity.created(location).body(request);
     }
 

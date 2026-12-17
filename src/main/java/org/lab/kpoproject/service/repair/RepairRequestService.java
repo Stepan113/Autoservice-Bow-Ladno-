@@ -23,7 +23,6 @@ public class RepairRequestService {
 
     private final RepairRequestRepository requests;
     private final UserRepository users;
-    private final RepairRequestMapper mapper;
     private final RepairAssignmentService assignments;
 
     @Transactional
@@ -35,8 +34,8 @@ public class RepairRequestService {
         request.setOwner(owner);
         request.setCreatedAt(now);
         request.setUpdatedAt(now);
-        mapper.update(input, request);
-        return mapper.toDto(requests.save(request));
+        RepairRequestMapper.update(input, request);
+        return RepairRequestMapper.toDto(requests.save(request));
     }
 
     public Page<RepairRequestResponse> getPage(
@@ -44,12 +43,12 @@ public class RepairRequestService {
         return requests.findAllByOwnerId(
                         principal.getId(),
                         RepairRequestPagination.of(page, size))
-                .map(mapper::toDto);
+                .map(RepairRequestMapper::toDto);
     }
 
     public RepairRequestResponse getById(
             final User principal, final String id) {
-        return mapper.toDto(findOwnRequest(principal.getId(), id));
+        return RepairRequestMapper.toDto(findOwnRequest(principal.getId(), id));
     }
 
     @Transactional
@@ -57,9 +56,9 @@ public class RepairRequestService {
             final User principal, final String id,
             final RepairRequestInput input) {
         final RepairRequest request = lockOwnRequest(principal, id);
-        mapper.update(input, request);
+        RepairRequestMapper.update(input, request);
         request.setUpdatedAt(Instant.now());
-        return mapper.toDto(request);
+        return RepairRequestMapper.toDto(request);
     }
 
     @Transactional

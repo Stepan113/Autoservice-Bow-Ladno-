@@ -25,27 +25,27 @@ class RepairStockServiceTest {
     private final RepairStockService stock = new RepairStockService(parts);
 
     @Test
-    void adjustsOnlyTheDifference() {
+    void appliesNegativeAndPositiveChanges() {
         final Part part = stockedPart(5);
-        stock.adjust(Map.of(ID, 2L), Map.of(ID, 4L));
+        stock.adjust(Map.of(ID, -2L));
         assertThat(part.getQuantity()).isEqualTo(3);
-        stock.adjust(Map.of(ID, 4L), Map.of());
+        stock.adjust(Map.of(ID, 4L));
         assertThat(part.getQuantity()).isEqualTo(7);
     }
 
     @Test
     void rejectsNegativeStockAndOverflow() {
         final Part part = stockedPart(1);
-        assertThatThrownBy(() -> stock.adjust(Map.of(), Map.of(ID, 2L)))
+        assertThatThrownBy(() -> stock.adjust(Map.of(ID, -2L)))
                 .isInstanceOf(RepairConflictException.class);
         part.setQuantity(Integer.MAX_VALUE);
-        assertThatThrownBy(() -> stock.adjust(Map.of(ID, 1L), Map.of()))
+        assertThatThrownBy(() -> stock.adjust(Map.of(ID, 1L)))
                 .isInstanceOf(RepairConflictException.class);
     }
 
     @Test
     void emptyAdjustmentDoesNotRequestStockLocks() {
-        assertThat(stock.adjust(Map.of(), Map.of())).isEmpty();
+        assertThat(stock.adjust(Map.of())).isEmpty();
 
         verifyNoInteractions(parts);
     }
@@ -54,14 +54,14 @@ class RepairStockServiceTest {
     void canReserveTheExactAvailableQuantity() {
         final Part part = stockedPart(5);
 
-        assertThat(stock.adjust(Map.of(), Map.of(ID, 5L)))
+        assertThat(stock.adjust(Map.of(ID, -5L)))
                 .containsEntry(ID, part);
         assertThat(part.getQuantity()).isZero();
     }
 
     @Test
     void rejectsUnknownParts() {
-        assertThatThrownBy(() -> stock.adjust(Map.of(), Map.of(ID, 1L)))
+        assertThatThrownBy(() -> stock.adjust(Map.of(ID, -1L)))
                 .isInstanceOf(EntityNotFoundException.class);
     }
 

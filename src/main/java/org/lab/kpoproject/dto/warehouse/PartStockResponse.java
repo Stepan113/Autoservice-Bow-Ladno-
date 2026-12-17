@@ -1,12 +1,13 @@
 package org.lab.kpoproject.dto.warehouse;
 
-import lombok.Data;
+import org.lab.kpoproject.entity.Part;
 
-@Data
-public class PartStockResponse {
+public record PartStockResponse(
+        String id, String sku, String name, int quantity) {
 
-    private String id;
-    private String sku;
-    private String name;
-    private int quantity;
+    public static PartStockResponse from(final Part part) {
+        return new PartStockResponse(
+                part.getId(), part.getSku(), part.getName(),
+                part.getQuantity());
+    }
 }

@@ -8,7 +8,6 @@ import org.lab.kpoproject.entity.RepairRequestStatus;
 import org.lab.kpoproject.entity.User;
 import org.lab.kpoproject.event.RepairStatusChanged;
 import org.lab.kpoproject.exception.InvalidRepairStatusTransitionException;
-import org.lab.kpoproject.mapper.RepairRequestMapper;
 import org.lab.kpoproject.repository.RepairRequestRepository;
 import org.lab.kpoproject.service.repair.AdminRepairRequestService;
 import org.lab.kpoproject.service.repair.RepairAssignmentService;
@@ -29,14 +28,12 @@ class AdminRepairRequestServiceTest {
     private static final String EMAIL = "customer@example.test";
     private final RepairRequestRepository requests =
             mock(RepairRequestRepository.class);
-    private final RepairRequestMapper mapper = mock(RepairRequestMapper.class);
     private final RepairAssignmentService assignments =
             mock(RepairAssignmentService.class);
     private final ApplicationEventPublisher events =
             mock(ApplicationEventPublisher.class);
     private final AdminRepairRequestService service =
-            new AdminRepairRequestService(requests, mapper, assignments,
-                    events);
+            new AdminRepairRequestService(requests, assignments, events);
     private final RepairRequest request = new RepairRequest();
 
     @BeforeEach
@@ -55,9 +52,10 @@ class AdminRepairRequestServiceTest {
 
         assertThat(request.getStatus())
                 .isEqualTo(RepairRequestStatus.CANCELLED);
-        final var order = inOrder(assignments, mapper, events);
+        assertThat(request.getVehicle()).isEqualTo(input.getVehicle());
+        assertThat(request.getDescription()).isEqualTo(input.getDescription());
+        final var order = inOrder(assignments, events);
         order.verify(assignments).returnUnusedParts(request);
-        order.verify(mapper).update(input, request);
         order.verify(events).publishEvent(new RepairStatusChanged(
                 ID, EMAIL, RepairRequestStatus.CANCELLED));
     }
@@ -71,7 +69,7 @@ class AdminRepairRequestServiceTest {
                 .isInstanceOf(InvalidRepairStatusTransitionException.class);
         assertThat(request.getStatus())
                 .isEqualTo(RepairRequestStatus.COMPLETED);
-        verifyNoInteractions(mapper, assignments, events);
+        verifyNoInteractions(assignments, events);
     }
 
     @Test
@@ -95,6 +93,8 @@ class AdminRepairRequestServiceTest {
     private AdminRepairRequestInput changeTo(final RepairRequestStatus status) {
         final var input = new AdminRepairRequestInput();
         input.setStatus(status);
+        input.setVehicle("Lada");
+        input.setDescription("Oil change");
         return input;
     }
 }

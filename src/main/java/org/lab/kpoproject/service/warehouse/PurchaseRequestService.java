@@ -7,7 +7,6 @@ import org.lab.kpoproject.dto.warehouse.PurchaseRequestItemInput;
 import org.lab.kpoproject.dto.warehouse.PurchaseRequestResponse;
 import org.lab.kpoproject.entity.Part;
 import org.lab.kpoproject.entity.PurchaseRequest;
-import org.lab.kpoproject.mapper.PurchaseRequestMapper;
 import org.lab.kpoproject.repository.PartRepository;
 import org.lab.kpoproject.repository.PurchaseRequestRepository;
 import org.springframework.stereotype.Service;
@@ -27,7 +26,6 @@ public class PurchaseRequestService {
 
     private final PurchaseRequestRepository requests;
     private final PartRepository parts;
-    private final PurchaseRequestMapper mapper;
 
     @Transactional
     public PurchaseRequestResponse create(final PurchaseRequestInput input) {
@@ -40,13 +38,13 @@ public class PurchaseRequestService {
                     partsById.get(item.getPartId()),
                     item.getQuantity().intValueExact());
         }
-        return mapper.toDto(requests.save(request));
+        return PurchaseRequestResponse.from(requests.save(request));
     }
 
     public PurchaseRequestResponse getById(final String id) {
         final PurchaseRequest request = requests.findWithItemsById(id)
                 .orElseThrow(EntityNotFoundException::new);
-        return mapper.toDto(request);
+        return PurchaseRequestResponse.from(request);
     }
 
     private Map<String, Part> findParts(

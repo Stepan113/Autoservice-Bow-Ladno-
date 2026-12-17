@@ -1,7 +1,6 @@
 package org.lab.kpoproject.api;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.lab.kpoproject.exception.KeyNotFoundException;
 import org.lab.kpoproject.service.notification.EmailService;
 import org.lab.kpoproject.service.notification.NotificationPublisher;
 import org.lab.kpoproject.utils.redis.RedisUtils;
@@ -40,14 +39,9 @@ abstract class FastApiTest extends ApiTestSupport {
                     call.getArgument(2));
             return null;
         }).when(redis).save(anyString(), anyLong(), anyString());
-        when(redis.get(anyString(), anyLong())).thenAnswer(call -> {
-            final var key = sessionKey(
-                    call.getArgument(0), call.getArgument(1));
-            if (!saved.containsKey(key)) {
-                throw new KeyNotFoundException("Missing session");
-            }
-            return saved.get(key);
-        });
+        when(redis.get(anyString(), anyLong())).thenAnswer(call ->
+                saved.get(sessionKey(
+                        call.getArgument(0), call.getArgument(1))));
         doAnswer(call -> {
             saved.remove(sessionKey(call.getArgument(0), call.getArgument(1)));
             return null;

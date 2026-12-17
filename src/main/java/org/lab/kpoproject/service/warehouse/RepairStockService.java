@@ -9,9 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -22,24 +20,19 @@ public class RepairStockService {
     private final PartRepository parts;
 
     @Transactional(propagation = Propagation.MANDATORY)
-    public Map<String, Part> adjust(
-            final Map<String, Long> previous,
-            final Map<String, Long> requested) {
-        final Set<String> ids = new HashSet<>(previous.keySet());
-        ids.addAll(requested.keySet());
-        if (ids.isEmpty()) {
+    public Map<String, Part> adjust(final Map<String, Long> changes) {
+        if (changes.isEmpty()) {
             return Map.of();
         }
-        final Map<String, Part> partsById = parts.findAllForUpdate(ids).stream()
+        final Map<String, Part> partsById = parts
+                .findAllForUpdate(changes.keySet()).stream()
                 .collect(Collectors.toMap(Part::getId, Function.identity()));
-        if (partsById.size() != ids.size()) {
+        if (partsById.size() != changes.size()) {
             throw new EntityNotFoundException("Part not found");
         }
         for (final Part part : partsById.values()) {
-            final String id = part.getId();
-            final long returned = previous.getOrDefault(id, 0L);
-            final long assigned = requested.getOrDefault(id, 0L);
-            final long remaining = part.getQuantity() + returned - assigned;
+            final long remaining =
+                    part.getQuantity() + changes.get(part.getId());
             updateQuantity(part, remaining);
         }
         return partsById;

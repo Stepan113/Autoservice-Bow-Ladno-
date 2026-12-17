@@ -8,7 +8,6 @@ import org.lab.kpoproject.dto.warehouse.PurchaseRequestInput;
 import org.lab.kpoproject.dto.warehouse.PurchaseRequestItemInput;
 import org.lab.kpoproject.entity.Part;
 import org.lab.kpoproject.entity.PurchaseRequest;
-import org.lab.kpoproject.mapper.PurchaseRequestMapper;
 import org.lab.kpoproject.repository.PartRepository;
 import org.lab.kpoproject.repository.PurchaseRequestRepository;
 import org.lab.kpoproject.service.warehouse.PurchaseRequestService;
@@ -32,7 +31,7 @@ class PurchaseRequestServiceTest {
             mock(PurchaseRequestRepository.class);
     private final PartRepository parts = mock(PartRepository.class);
     private final PurchaseRequestService service = new PurchaseRequestService(
-            purchases, parts, mock(PurchaseRequestMapper.class));
+            purchases, parts);
 
     @Test
     void createsPurchasePositionWithoutChangingOnHandQuantity() {

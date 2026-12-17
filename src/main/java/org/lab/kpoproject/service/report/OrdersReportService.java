@@ -24,7 +24,6 @@ public class OrdersReportService {
             Sort.by(Sort.Direction.DESC, "createdAt", "id");
 
     private final RepairRequestRepository requests;
-    private final RepairRequestMapper mapper;
 
     public List<OrdersReportRow> rows(
             final @Nullable Instant from, final @Nullable Instant to,
@@ -34,7 +33,7 @@ public class OrdersReportService {
         }
         final var page = PageRequest.of(0, limit, NEWEST_FIRST);
         final var selected = selectRequests(from, to, page);
-        return selected.stream().map(mapper::toReportRow).toList();
+        return selected.stream().map(RepairRequestMapper::toReportRow).toList();
     }
 
     private List<RepairRequest> selectRequests(

@@ -14,7 +14,6 @@ import org.lab.kpoproject.entity.RepairRequest;
 import org.lab.kpoproject.entity.RepairRequestStatus;
 import org.lab.kpoproject.entity.WorkType;
 import org.lab.kpoproject.exception.RepairConflictException;
-import org.lab.kpoproject.mapper.RepairAssignmentMapper;
 import org.lab.kpoproject.repository.RepairRequestRepository;
 import org.lab.kpoproject.repository.WorkTypeRepository;
 import org.lab.kpoproject.service.repair.RepairAssignmentService;
@@ -46,7 +45,7 @@ class RepairAssignmentServiceTest {
     private final WorkTypeRepository workTypes = mock(WorkTypeRepository.class);
     private final RepairStockService stock = mock(RepairStockService.class);
     private final RepairAssignmentService service = new RepairAssignmentService(
-            requests, workTypes, stock, mock(RepairAssignmentMapper.class));
+            requests, workTypes, stock);
     private final RepairRequest request = new RepairRequest();
 
     @BeforeEach
@@ -62,7 +61,7 @@ class RepairAssignmentServiceTest {
         request.addWork(oil).addPart(part, 1);
         when(workTypes.findAllById(Set.of(OIL_CHANGE, DIAGNOSTICS)))
                 .thenReturn(List.of(oil, diagnostics));
-        when(stock.adjust(Map.of(FILTER, 1L), Map.of(FILTER, 5L)))
+        when(stock.adjust(Map.of(FILTER, -4L)))
                 .thenReturn(Map.of(FILTER, part));
         doAnswer(call -> {
             assertThat(request.getWorks()).isEmpty();
@@ -72,12 +71,31 @@ class RepairAssignmentServiceTest {
         service.replace(REQUEST, assignment(work(OIL_CHANGE, 2),
                 work(DIAGNOSTICS, 3)));
 
-        verify(stock).adjust(Map.of(FILTER, 1L), Map.of(FILTER, 5L));
+        verify(stock).adjust(Map.of(FILTER, -4L));
         assertThat(request.getWorks()).hasSize(2);
         assertThat(request.getWorks().stream().flatMap(
                         work -> work.getParts().stream()))
                 .extracting(RepairPartAssignment::getQuantity)
                 .containsExactly(2, 3);
+    }
+
+    @Test
+    void sameAssignmentKeepsPartAvailableForRecreatingWork() {
+        final WorkType oil = type(OIL_CHANGE);
+        final Part part = filter();
+        request.addWork(oil).addPart(part, 2);
+        when(workTypes.findAllById(Set.of(OIL_CHANGE)))
+                .thenReturn(List.of(oil));
+        when(stock.adjust(Map.of(FILTER, 0L)))
+                .thenReturn(Map.of(FILTER, part));
+
+        service.replace(REQUEST, assignment(work(OIL_CHANGE, 2)));
+
+        assertThat(request.getWorks().get(0).getParts()).singleElement()
+                .satisfies(assignment -> {
+                    assertThat(assignment.getPart()).isSameAs(part);
+                    assertThat(assignment.getQuantity()).isEqualTo(2);
+                });
     }
 
     @Test
@@ -89,12 +107,12 @@ class RepairAssignmentServiceTest {
         final var codes = List.of(OIL_CHANGE, DIAGNOSTICS);
         when(workTypes.findWithPartRequirements(codes))
                 .thenReturn(List.of(oil, diagnostics));
-        when(stock.adjust(Map.of(), Map.of(FILTER, 3L)))
+        when(stock.adjust(Map.of(FILTER, -3L)))
                 .thenReturn(Map.of(FILTER, filter()));
 
         service.replaceAutomatically(REQUEST, codes);
 
-        verify(stock).adjust(Map.of(), Map.of(FILTER, 3L));
+        verify(stock).adjust(Map.of(FILTER, -3L));
         assertThat(request.getWorks()).hasSize(2);
         assertThat(request.getWorks().get(1).getParts()).isEmpty();
     }
@@ -105,7 +123,7 @@ class RepairAssignmentServiceTest {
 
         service.replaceAutomatically(REQUEST, List.of());
 
-        verify(stock).adjust(Map.of(FILTER, 2L), Map.of());
+        verify(stock).adjust(Map.of(FILTER, 2L));
         assertThat(request.getWorks()).isEmpty();
     }
 
@@ -164,7 +182,7 @@ class RepairAssignmentServiceTest {
         previous.addPart(filter(), 1);
         when(workTypes.findAllById(Set.of(OIL_CHANGE)))
                 .thenReturn(List.of(oil));
-        when(stock.adjust(Map.of(FILTER, 1L), Map.of(FILTER, 10L)))
+        when(stock.adjust(Map.of(FILTER, -9L)))
                 .thenThrow(RepairConflictException.class);
         final var input = assignment(work(OIL_CHANGE, 10));
 
@@ -180,7 +198,7 @@ class RepairAssignmentServiceTest {
 
         service.returnUnusedParts(request);
 
-        verify(stock).adjust(Map.of(FILTER, 2L), Map.of());
+        verify(stock).adjust(Map.of(FILTER, 2L));
         assertThat(request.getWorks()).hasSize(1);
         assertThat(request.getWorks().get(0).getParts()).isEmpty();
     }

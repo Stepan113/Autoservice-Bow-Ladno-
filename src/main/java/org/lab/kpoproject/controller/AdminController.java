@@ -25,6 +25,7 @@ public class AdminController {
     public boolean createNewAdmin(
             @RequestBody
             @Validated final NewAdminRequest request) {
-        return service.createNewAdmin(request);
+        service.createNewAdmin(request);
+        return true;
     }
 }

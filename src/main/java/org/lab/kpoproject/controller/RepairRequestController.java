@@ -38,7 +38,7 @@ public class RepairRequestController {
             @AuthenticationPrincipal final User user,
             @Valid @RequestBody final RepairRequestInput input) {
         final RepairRequestResponse result = service.create(user, input);
-        final URI location = URI.create(PATH + "/" + result.getId());
+        final URI location = URI.create(PATH + "/" + result.id());
         return ResponseEntity.created(location).body(result);
     }
 

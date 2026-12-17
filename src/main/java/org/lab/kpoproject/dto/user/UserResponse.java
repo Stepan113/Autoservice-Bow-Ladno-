@@ -1,10 +1,10 @@
 package org.lab.kpoproject.dto.user;
 
-import lombok.Data;
+import org.lab.kpoproject.entity.User;
 
-@Data
-public class UserResponse {
-    private String id;
-    private String fio;
-    private String email;
+public record UserResponse(String id, String fio, String email) {
+
+    public static UserResponse from(final User user) {
+        return new UserResponse(user.getId(), user.getFio(), user.getEmail());
+    }
 }

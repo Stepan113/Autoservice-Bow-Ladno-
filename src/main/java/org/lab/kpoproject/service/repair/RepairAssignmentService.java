@@ -10,7 +10,6 @@ import org.lab.kpoproject.entity.RepairRequest;
 import org.lab.kpoproject.entity.RepairWork;
 import org.lab.kpoproject.entity.WorkType;
 import org.lab.kpoproject.exception.RepairConflictException;
-import org.lab.kpoproject.mapper.RepairAssignmentMapper;
 import org.lab.kpoproject.repository.RepairRequestRepository;
 import org.lab.kpoproject.repository.WorkTypeRepository;
 import org.lab.kpoproject.service.warehouse.RepairStockService;
@@ -33,18 +32,18 @@ public class RepairAssignmentService {
     private final RepairRequestRepository requests;
     private final WorkTypeRepository workTypes;
     private final RepairStockService stock;
-    private final RepairAssignmentMapper mapper;
 
     public List<WorkTypeResponse> listWorkTypes() {
         return workTypes.findAllByOrderByCodeAsc().stream()
-                .map(mapper::toDto)
+                .map(type -> new WorkTypeResponse(
+                        type.getCode(), type.getName()))
                 .toList();
     }
 
     public RepairAssignmentResponse getAssignments(final String id) {
         final RepairRequest request = requests.findById(id)
                 .orElseThrow(EntityNotFoundException::new);
-        return mapper.toDto(request);
+        return RepairAssignmentResponse.from(request);
     }
 
     @Transactional
@@ -76,7 +75,7 @@ public class RepairAssignmentService {
     @Transactional(propagation = Propagation.MANDATORY)
     public void returnUnusedParts(final RepairRequest request) {
         if (request.getStatus().isOpen()) {
-            stock.adjust(RepairAssignmentPlan.totals(request), Map.of());
+            stock.adjust(RepairAssignmentPlan.reservedQuantities(request));
             request.getWorks().forEach(work -> work.getParts().clear());
         }
     }
@@ -95,11 +94,10 @@ public class RepairAssignmentService {
             final RepairRequest request,
             final RepairAssignmentPlan plan,
             final Map<String, WorkType> types) {
-        final var partsById = stock.adjust(
-                RepairAssignmentPlan.totals(request), plan.totals());
+        final var partsById = stock.adjust(plan.stockChanges(request));
         replaceWorks(request, plan, types, partsById);
         request.setUpdatedAt(Instant.now());
-        return mapper.toDto(request);
+        return RepairAssignmentResponse.from(request);
     }
 
     private void replaceWorks(
