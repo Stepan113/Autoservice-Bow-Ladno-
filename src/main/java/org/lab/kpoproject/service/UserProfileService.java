@@ -1,9 +1,9 @@
 package org.lab.kpoproject.service;
 
 import lombok.RequiredArgsConstructor;
-import org.lab.kpoproject.dto.ChangePasswordRequest;
-import org.lab.kpoproject.dto.UpdateUserRequest;
-import org.lab.kpoproject.dto.UserResponse;
+import org.lab.kpoproject.dto.user.ChangePasswordRequest;
+import org.lab.kpoproject.dto.user.UpdateUserRequest;
+import org.lab.kpoproject.dto.user.UserResponse;
 import org.lab.kpoproject.entity.User;
 import org.lab.kpoproject.exception.EmailAlreadyExistsException;
 import org.lab.kpoproject.exception.TokenIsntValidException;

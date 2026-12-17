@@ -1,6 +1,6 @@
 package org.lab.kpoproject.service;
 
-import org.lab.kpoproject.dto.NewAdminRequest;
+import org.lab.kpoproject.dto.user.NewAdminRequest;
 import org.lab.kpoproject.entity.Role;
 import org.lab.kpoproject.entity.User;
 import org.lab.kpoproject.exception.EmailAlreadyExistsException;

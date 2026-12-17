@@ -2,7 +2,7 @@ package org.lab.kpoproject.controller;
 
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import org.lab.kpoproject.Constant;
-import org.lab.kpoproject.dto.NewAdminRequest;
+import org.lab.kpoproject.dto.user.NewAdminRequest;
 import org.lab.kpoproject.service.AdminService;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;

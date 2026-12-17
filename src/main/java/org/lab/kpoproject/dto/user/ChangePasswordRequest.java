@@ -1,4 +1,4 @@
-package org.lab.kpoproject.dto;
+package org.lab.kpoproject.dto.user;
 
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
