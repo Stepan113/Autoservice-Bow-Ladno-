@@ -1,4 +1,4 @@
-package org.lab.kpoproject.dto;
+package org.lab.kpoproject.dto.repair;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;

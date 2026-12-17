@@ -1,4 +1,4 @@
-package org.lab.kpoproject.dto;
+package org.lab.kpoproject.dto.repair;
 
 import lombok.Data;
 import org.lab.kpoproject.entity.RepairRequestStatus;

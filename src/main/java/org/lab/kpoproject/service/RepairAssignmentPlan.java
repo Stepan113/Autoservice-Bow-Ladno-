@@ -1,8 +1,8 @@
 package org.lab.kpoproject.service;
 
-import org.lab.kpoproject.dto.PartQuantityInput;
-import org.lab.kpoproject.dto.RepairAssignmentInput;
-import org.lab.kpoproject.dto.RepairWorkInput;
+import org.lab.kpoproject.dto.repair.RepairAssignmentInput;
+import org.lab.kpoproject.dto.repair.RepairWorkInput;
+import org.lab.kpoproject.dto.warehouse.PartQuantityInput;
 import org.lab.kpoproject.entity.RepairPartAssignment;
 import org.lab.kpoproject.entity.RepairRequest;
 import org.lab.kpoproject.entity.RepairWork;

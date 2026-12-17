@@ -2,8 +2,8 @@ package org.lab.kpoproject.service;
 
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
-import org.lab.kpoproject.dto.RepairRequestInput;
-import org.lab.kpoproject.dto.RepairRequestResponse;
+import org.lab.kpoproject.dto.repair.RepairRequestInput;
+import org.lab.kpoproject.dto.repair.RepairRequestResponse;
 import org.lab.kpoproject.entity.RepairRequest;
 import org.lab.kpoproject.entity.User;
 import org.lab.kpoproject.exception.TokenIsntValidException;

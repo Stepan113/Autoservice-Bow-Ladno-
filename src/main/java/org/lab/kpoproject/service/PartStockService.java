@@ -2,7 +2,7 @@ package org.lab.kpoproject.service;
 
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
-import org.lab.kpoproject.dto.PartStockResponse;
+import org.lab.kpoproject.dto.warehouse.PartStockResponse;
 import org.lab.kpoproject.entity.Part;
 import org.lab.kpoproject.mapper.PartMapper;
 import org.lab.kpoproject.repository.PartRepository;

@@ -2,9 +2,9 @@ package org.lab.kpoproject.service;
 
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
-import org.lab.kpoproject.dto.PurchaseRequestInput;
-import org.lab.kpoproject.dto.PurchaseRequestItemInput;
-import org.lab.kpoproject.dto.PurchaseRequestResponse;
+import org.lab.kpoproject.dto.warehouse.PurchaseRequestInput;
+import org.lab.kpoproject.dto.warehouse.PurchaseRequestItemInput;
+import org.lab.kpoproject.dto.warehouse.PurchaseRequestResponse;
 import org.lab.kpoproject.entity.Part;
 import org.lab.kpoproject.entity.PurchaseRequest;
 import org.lab.kpoproject.mapper.PurchaseRequestMapper;

@@ -1,4 +1,4 @@
-package org.lab.kpoproject.dto;
+package org.lab.kpoproject.dto.warehouse;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;

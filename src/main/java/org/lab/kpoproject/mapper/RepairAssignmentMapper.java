@@ -1,9 +1,9 @@
 package org.lab.kpoproject.mapper;
 
-import org.lab.kpoproject.dto.RepairAssignmentResponse;
-import org.lab.kpoproject.dto.RepairPartResponse;
-import org.lab.kpoproject.dto.RepairWorkResponse;
-import org.lab.kpoproject.dto.WorkTypeResponse;
+import org.lab.kpoproject.dto.repair.RepairAssignmentResponse;
+import org.lab.kpoproject.dto.repair.RepairPartResponse;
+import org.lab.kpoproject.dto.repair.RepairWorkResponse;
+import org.lab.kpoproject.dto.repair.WorkTypeResponse;
 import org.lab.kpoproject.entity.RepairPartAssignment;
 import org.lab.kpoproject.entity.RepairRequest;
 import org.lab.kpoproject.entity.RepairWork;

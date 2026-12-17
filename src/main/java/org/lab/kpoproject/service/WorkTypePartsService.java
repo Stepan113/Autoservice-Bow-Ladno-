@@ -2,9 +2,9 @@ package org.lab.kpoproject.service;
 
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
-import org.lab.kpoproject.dto.WorkTypePartsInput;
-import org.lab.kpoproject.dto.WorkTypePartsResponse;
-import org.lab.kpoproject.dto.WorkTypePartsResponse.PartRequirement;
+import org.lab.kpoproject.dto.repair.WorkTypePartsInput;
+import org.lab.kpoproject.dto.repair.WorkTypePartsResponse;
+import org.lab.kpoproject.dto.repair.WorkTypePartsResponse.PartRequirement;
 import org.lab.kpoproject.entity.WorkType;
 import org.lab.kpoproject.repository.PartRepository;
 import org.lab.kpoproject.repository.WorkTypeRepository;

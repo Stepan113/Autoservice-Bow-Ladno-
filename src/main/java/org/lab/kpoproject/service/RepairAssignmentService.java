@@ -2,9 +2,9 @@ package org.lab.kpoproject.service;
 
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
-import org.lab.kpoproject.dto.RepairAssignmentInput;
-import org.lab.kpoproject.dto.RepairAssignmentResponse;
-import org.lab.kpoproject.dto.WorkTypeResponse;
+import org.lab.kpoproject.dto.repair.RepairAssignmentInput;
+import org.lab.kpoproject.dto.repair.RepairAssignmentResponse;
+import org.lab.kpoproject.dto.repair.WorkTypeResponse;
 import org.lab.kpoproject.entity.Part;
 import org.lab.kpoproject.entity.RepairRequest;
 import org.lab.kpoproject.entity.RepairWork;
