@@ -75,7 +75,7 @@ public class RepairAssignmentService {
     @Transactional(propagation = Propagation.MANDATORY)
     public void returnUnusedParts(final RepairRequest request) {
         if (request.getStatus().isOpen()) {
-            stock.adjust(RepairAssignmentPlan.totals(request), Map.of());
+            stock.adjust(RepairAssignmentPlan.reservedQuantities(request));
             request.getWorks().forEach(work -> work.getParts().clear());
         }
     }
@@ -94,8 +94,7 @@ public class RepairAssignmentService {
             final RepairRequest request,
             final RepairAssignmentPlan plan,
             final Map<String, WorkType> types) {
-        final var partsById = stock.adjust(
-                RepairAssignmentPlan.totals(request), plan.totals());
+        final var partsById = stock.adjust(plan.stockChanges(request));
         replaceWorks(request, plan, types, partsById);
         request.setUpdatedAt(Instant.now());
         return RepairAssignmentResponse.from(request);

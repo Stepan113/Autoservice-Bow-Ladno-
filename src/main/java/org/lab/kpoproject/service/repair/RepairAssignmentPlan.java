@@ -43,24 +43,24 @@ record RepairAssignmentPlan(Map<String, Map<String, Integer>> works) {
         return new RepairAssignmentPlan(works);
     }
 
-    Map<String, Long> totals() {
-        final Map<String, Long> totals = new LinkedHashMap<>();
-        for (final Map<String, Integer> parts : works.values()) {
+    Map<String, Long> stockChanges(final RepairRequest request) {
+        final Map<String, Long> changes = reservedQuantities(request);
+        for (final var parts : works.values()) {
             parts.forEach((id, count) ->
-                    totals.merge(id, count.longValue(), Long::sum));
+                    changes.merge(id, -count.longValue(), Long::sum));
         }
-        return totals;
+        return changes;
     }
 
-    static Map<String, Long> totals(final RepairRequest request) {
-        final Map<String, Long> totals = new LinkedHashMap<>();
+    static Map<String, Long> reservedQuantities(final RepairRequest request) {
+        final Map<String, Long> quantities = new LinkedHashMap<>();
         for (final RepairWork work : request.getWorks()) {
             for (final RepairPartAssignment part : work.getParts()) {
-                totals.merge(part.getPart().getId(),
+                quantities.merge(part.getPart().getId(),
                         (long) part.getQuantity(), Long::sum);
             }
         }
-        return totals;
+        return quantities;
     }
 
     static Map<String, Integer> partQuantities(
