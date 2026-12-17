@@ -1,0 +1,66 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-work-type-part-requirements
+      author: shaman_stepan
+      changes:
+        - addColumn:
+            tableName: work_types
+            columns:
+              - column:
+                  name: parts_configured
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+        - createTable:
+            tableName: work_type_part_requirements
+            columns:
+              - column:
+                  name: id
+                  type: VARCHAR(255)
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_work_type_part_requirements
+                    nullable: false
+              - column:
+                  name: work_type_code
+                  type: VARCHAR(40)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: part_id
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: quantity
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            constraintName: fk_work_type_requirements_type
+            baseTableName: work_type_part_requirements
+            baseColumnNames: work_type_code
+            referencedTableName: work_types
+            referencedColumnNames: code
+            onDelete: CASCADE
+        - addForeignKeyConstraint:
+            constraintName: fk_work_type_requirements_part
+            baseTableName: work_type_part_requirements
+            baseColumnNames: part_id
+            referencedTableName: parts
+            referencedColumnNames: id
+        - addUniqueConstraint:
+            constraintName: uq_work_type_requirements_part
+            tableName: work_type_part_requirements
+            columnNames: work_type_code, part_id
+        - sql:
+            sql: >-
+              ALTER TABLE work_type_part_requirements
+              ADD CONSTRAINT ck_work_type_requirements_qty CHECK (quantity > 0)
+      rollback:
+        - dropTable:
+            tableName: work_type_part_requirements
+        - dropColumn:
+            tableName: work_types
+            columnName: parts_configured

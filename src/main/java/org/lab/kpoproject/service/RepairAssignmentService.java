@@ -49,19 +49,27 @@ public class RepairAssignmentService {
     @Transactional
     public RepairAssignmentResponse replace(
             final String id, final RepairAssignmentInput input) {
-        final RepairRequest request = requests.findForUpdate(id)
-                .orElseThrow(EntityNotFoundException::new);
-        if (!request.getStatus().isOpen()) {
-            throw new RepairConflictException(
-                    "Назначения можно изменить только в открытой заявке");
-        }
+        final RepairRequest request = findOpenRequest(id);
         final RepairAssignmentPlan plan = RepairAssignmentPlan.from(input);
-        final var workTypeByCode = findWorkTypes(plan.works().keySet());
-        final var partsById = stock.adjust(
-                RepairAssignmentPlan.totals(request), plan.totals());
-        replaceWorks(request, plan, workTypeByCode, partsById);
-        request.setUpdatedAt(Instant.now());
-        return mapper.toDto(request);
+        final var codes = plan.works().keySet();
+        final var types = indexWorkTypes(
+                workTypes.findAllById(codes), codes.size());
+        return replace(request, plan, types);
+    }
+
+    @Transactional
+    public RepairAssignmentResponse replaceAutomatically(
+            final String id, final List<String> workCodes) {
+        final RepairRequest request = findOpenRequest(id);
+        if (Set.copyOf(workCodes).size() != workCodes.size()) {
+            throw new IllegalArgumentException("Duplicate work type");
+        }
+        final List<WorkType> selected = workCodes.isEmpty() ? List.of() :
+                workTypes.findWithPartRequirements(workCodes);
+        final var types = indexWorkTypes(selected, workCodes.size());
+        final var plan = RepairAssignmentPlan.fromConfiguredWorkTypes(
+                workCodes, types);
+        return replace(request, plan, types);
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
@@ -70,6 +78,27 @@ public class RepairAssignmentService {
             stock.adjust(RepairAssignmentPlan.totals(request), Map.of());
             request.getWorks().forEach(work -> work.getParts().clear());
         }
+    }
+
+    private RepairRequest findOpenRequest(final String id) {
+        final RepairRequest request = requests.findForUpdate(id)
+                .orElseThrow(EntityNotFoundException::new);
+        if (!request.getStatus().isOpen()) {
+            throw new RepairConflictException(
+                    "Назначения можно изменить только в открытой заявке");
+        }
+        return request;
+    }
+
+    private RepairAssignmentResponse replace(
+            final RepairRequest request,
+            final RepairAssignmentPlan plan,
+            final Map<String, WorkType> types) {
+        final var partsById = stock.adjust(
+                RepairAssignmentPlan.totals(request), plan.totals());
+        replaceWorks(request, plan, types, partsById);
+        request.setUpdatedAt(Instant.now());
+        return mapper.toDto(request);
     }
 
     private void replaceWorks(
@@ -89,11 +118,12 @@ public class RepairAssignmentService {
         });
     }
 
-    private Map<String, WorkType> findWorkTypes(final Set<String> codes) {
-        final var result = workTypes.findAllById(codes).stream()
+    private Map<String, WorkType> indexWorkTypes(
+            final List<WorkType> types, final int expectedCount) {
+        final var result = types.stream()
                 .collect(Collectors.toMap(
                         WorkType::getCode, Function.identity()));
-        if (result.size() != codes.size()) {
+        if (result.size() != expectedCount) {
             throw new EntityNotFoundException("Work type not found");
         }
         return result;

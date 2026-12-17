@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.lab.kpoproject.Constant;
+import org.lab.kpoproject.dto.AutomaticRepairAssignmentInput;
 import org.lab.kpoproject.dto.RepairAssignmentInput;
 import org.lab.kpoproject.dto.RepairAssignmentResponse;
 import org.lab.kpoproject.dto.WorkTypeResponse;
@@ -44,5 +45,12 @@ public class RepairAssignmentController {
             @PathVariable("id") final String id,
             @Valid @RequestBody final RepairAssignmentInput input) {
         return service.replace(id, input);
+    }
+
+    @PutMapping(ASSIGNMENTS + "/automatic")
+    public RepairAssignmentResponse replaceAutomatically(
+            @PathVariable("id") final String id,
+            @Valid @RequestBody final AutomaticRepairAssignmentInput input) {
+        return service.replaceAutomatically(id, input.getWorkCodes());
     }
 }
