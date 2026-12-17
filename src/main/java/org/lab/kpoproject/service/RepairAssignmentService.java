@@ -14,6 +14,7 @@ import org.lab.kpoproject.mapper.RepairAssignmentMapper;
 import org.lab.kpoproject.repository.RepairRequestRepository;
 import org.lab.kpoproject.repository.WorkTypeRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
@@ -63,6 +64,14 @@ public class RepairAssignmentService {
         return mapper.toDto(request);
     }
 
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void returnUnusedParts(final RepairRequest request) {
+        if (request.getStatus().isOpen()) {
+            stock.adjust(RepairAssignmentPlan.totals(request), Map.of());
+            request.getWorks().forEach(work -> work.getParts().clear());
+        }
+    }
+
     private void replaceWorks(
             final RepairRequest request,
             final RepairAssignmentPlan plan,
@@ -70,6 +79,7 @@ public class RepairAssignmentService {
             final Map<String, Part> parts) {
         if (!request.getWorks().isEmpty()) {
             request.getWorks().clear();
+            // Remove the old rows before adding the same work types again.
             requests.flush();
         }
         plan.works().forEach((code, assignments) -> {
