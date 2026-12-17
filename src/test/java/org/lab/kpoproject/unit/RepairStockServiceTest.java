@@ -14,6 +14,7 @@ import java.util.Set;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 class RepairStockServiceTest {
@@ -40,6 +41,22 @@ class RepairStockServiceTest {
         part.setQuantity(Integer.MAX_VALUE);
         assertThatThrownBy(() -> stock.adjust(Map.of(ID, 1L), Map.of()))
                 .isInstanceOf(RepairConflictException.class);
+    }
+
+    @Test
+    void emptyAdjustmentDoesNotRequestStockLocks() {
+        assertThat(stock.adjust(Map.of(), Map.of())).isEmpty();
+
+        verifyNoInteractions(parts);
+    }
+
+    @Test
+    void canReserveTheExactAvailableQuantity() {
+        final Part part = stockedPart(5);
+
+        assertThat(stock.adjust(Map.of(), Map.of(ID, 5L)))
+                .containsEntry(ID, part);
+        assertThat(part.getQuantity()).isZero();
     }
 
     @Test
