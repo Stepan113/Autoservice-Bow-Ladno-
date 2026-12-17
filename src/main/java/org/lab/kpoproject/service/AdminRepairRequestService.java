@@ -7,9 +7,11 @@ import org.lab.kpoproject.dto.AdminRepairRequestInput;
 import org.lab.kpoproject.dto.AdminRepairRequestResponse;
 import org.lab.kpoproject.entity.RepairRequest;
 import org.lab.kpoproject.entity.RepairRequestStatus;
+import org.lab.kpoproject.event.RepairStatusChanged;
 import org.lab.kpoproject.exception.InvalidRepairStatusTransitionException;
 import org.lab.kpoproject.mapper.RepairRequestMapper;
 import org.lab.kpoproject.repository.RepairRequestRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +26,7 @@ public class AdminRepairRequestService {
     private final RepairRequestRepository requests;
     private final RepairRequestMapper mapper;
     private final RepairAssignmentService assignments;
+    private final ApplicationEventPublisher events;
 
     public Page<AdminRepairRequestResponse> getPage(
             final @Nullable RepairRequestStatus status,
@@ -56,6 +59,10 @@ public class AdminRepairRequestService {
         mapper.update(input, request);
         request.setStatus(next);
         request.setUpdatedAt(Instant.now());
+        if (current != next && request.getOwner() != null) {
+            events.publishEvent(new RepairStatusChanged(
+                    id, request.getOwner().getEmail(), next));
+        }
         return mapper.toAdminDto(request);
     }
 
