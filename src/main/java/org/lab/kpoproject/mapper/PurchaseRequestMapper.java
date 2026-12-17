@@ -1,7 +1,7 @@
 package org.lab.kpoproject.mapper;
 
-import org.lab.kpoproject.dto.PurchaseRequestItemResponse;
-import org.lab.kpoproject.dto.PurchaseRequestResponse;
+import org.lab.kpoproject.dto.warehouse.PurchaseRequestItemResponse;
+import org.lab.kpoproject.dto.warehouse.PurchaseRequestResponse;
 import org.lab.kpoproject.entity.PurchaseRequest;
 import org.lab.kpoproject.entity.PurchaseRequestItem;
 import org.mapstruct.Mapper;

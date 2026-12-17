@@ -1,0 +1,73 @@
+package org.lab.kpoproject.service.user;
+
+import io.jsonwebtoken.Claims;
+import lombok.RequiredArgsConstructor;
+import org.lab.kpoproject.dto.auth.ResponseToken;
+import org.lab.kpoproject.dto.auth.SignInRequest;
+import org.lab.kpoproject.dto.auth.SignUpRequest;
+import org.lab.kpoproject.entity.TypeToken;
+import org.lab.kpoproject.entity.User;
+import org.lab.kpoproject.exception.EmailAlreadyExistsException;
+import org.lab.kpoproject.exception.TokenIsntValidException;
+import org.lab.kpoproject.exception.TokenNotEqualsException;
+import org.lab.kpoproject.mapper.UserMapper;
+import org.lab.kpoproject.repository.UserRepository;
+import org.lab.kpoproject.utils.RefreshCookie;
+import org.lab.kpoproject.utils.jwt.JwtUtils;
+import org.lab.kpoproject.utils.redis.RedisUtils;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.stereotype.Service;
+
+@Service
+@RequiredArgsConstructor
+public class UserService {
+
+    private final UserRepository rep;
+    private final UserMapper mapper;
+    private final AuthenticationManager manager;
+    private final JwtUtils utils;
+    private final RedisUtils redisUtils;
+    private final RefreshCookie refreshCookie;
+
+    public boolean registration(final SignUpRequest signUp) {
+        if (rep.findByEmail(signUp.getEmail()).isPresent()) {
+            throw new EmailAlreadyExistsException();
+        }
+        final User user = mapper.toEntity(signUp);
+        rep.save(user);
+        return true;
+    }
+
+    public ResponseToken login(final SignInRequest request) {
+        final var auth = manager.authenticate(
+                new UsernamePasswordAuthenticationToken(
+                        request.getEmail(), request.getPassword()));
+        final User user = (User) auth.getPrincipal();
+        final String accessToken = utils.generateToken(
+                user, TypeToken.ACCESS);
+        final String refreshToken = utils.generateToken(
+                user, TypeToken.REFRESH);
+        redisUtils.save(user.getId(), user.getAuthVersion(), refreshToken);
+        return new ResponseToken(
+                accessToken, refreshCookie.create(refreshToken));
+    }
+
+    public ResponseToken reload(final String refreshToken) {
+        if (refreshToken == null || refreshToken.isBlank()) {
+            throw new TokenIsntValidException("Missing refresh token");
+        }
+        final Claims claims = utils.readToken(refreshToken, TypeToken.REFRESH);
+        final User user = rep.findByEmail(claims.getSubject()).orElseThrow(() ->
+                new TokenIsntValidException("Unknown token subject"));
+        utils.requireCurrentUser(claims, user);
+        final String savedToken = redisUtils.get(
+                user.getId(), user.getAuthVersion());
+        if (!refreshToken.equals(savedToken)) {
+            throw new TokenNotEqualsException("Refresh token mismatch");
+        }
+        final String accessToken = utils.generateToken(user, TypeToken.ACCESS);
+        return new ResponseToken(
+                accessToken, refreshCookie.create(refreshToken));
+    }
+}

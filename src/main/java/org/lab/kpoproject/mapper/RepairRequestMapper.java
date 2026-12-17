@@ -1,8 +1,8 @@
 package org.lab.kpoproject.mapper;
 
-import org.lab.kpoproject.dto.AdminRepairRequestResponse;
-import org.lab.kpoproject.dto.RepairRequestInput;
-import org.lab.kpoproject.dto.RepairRequestResponse;
+import org.lab.kpoproject.dto.repair.AdminRepairRequestResponse;
+import org.lab.kpoproject.dto.repair.RepairRequestInput;
+import org.lab.kpoproject.dto.repair.RepairRequestResponse;
 import org.lab.kpoproject.entity.RepairRequest;
 import org.mapstruct.BeanMapping;
 import org.mapstruct.Mapper;

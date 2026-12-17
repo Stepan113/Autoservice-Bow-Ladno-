@@ -1,9 +1,9 @@
 package org.lab.kpoproject.mapper;
 
-import org.lab.kpoproject.dto.UpdateUserRequest;
-import org.lab.kpoproject.dto.UserResponse;
 import org.lab.kpoproject.dto.auth.SignInRequest;
 import org.lab.kpoproject.dto.auth.SignUpRequest;
+import org.lab.kpoproject.dto.user.UpdateUserRequest;
+import org.lab.kpoproject.dto.user.UserResponse;
 import org.lab.kpoproject.entity.User;
 import org.mapstruct.BeanMapping;
 import org.mapstruct.Mapper;
