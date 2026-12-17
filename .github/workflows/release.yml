@@ -33,7 +33,7 @@ jobs:
           cache: gradle
 
       - name: Check and build JAR
-        run: ./gradlew checkAll test bootJar
+        run: ./gradlew checkAll test jacocoTestReport bootJar
 
       - name: Prepare JAR for release and Docker
         shell: bash
@@ -44,6 +44,9 @@ jobs:
             exit 1
           fi
           install -D -m 0644 "${jars[0]}" build/release/workspace/app.jar
+
+      - name: Package verification reports
+        run: python3 .github/scripts/package-release-reports.py . build/release
 
       - uses: docker/setup-buildx-action@v3
 
@@ -70,6 +73,10 @@ jobs:
         with:
           tag_name: ${{ github.ref_name }}
           name: Release ${{ github.ref_name }}
+          body_path: build/release/checks.md
           generate_release_notes: true
           fail_on_unmatched_files: true
-          files: build/release/workspace/app.jar
+          files: |
+            build/release/workspace/app.jar
+            build/release/jacoco-report.zip
+            build/release/checkstyle-report.zip
