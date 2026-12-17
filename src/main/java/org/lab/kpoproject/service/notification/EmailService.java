@@ -3,7 +3,10 @@ package org.lab.kpoproject.service.notification;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import org.lab.kpoproject.dto.EmailNotification;
+import org.lab.kpoproject.dto.report.OrdersReportEmail;
+import org.lab.kpoproject.service.report.OrdersReportCsv;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.mail.MailSendException;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -38,7 +41,8 @@ public class EmailService {
             final String password) {
         try {
             final MimeMessage message = mailSender.createMimeMessage();
-            final MimeMessageHelper helper = createMessageHelper(message);
+            final MimeMessageHelper helper =
+                    createMessageHelper(message, false);
             helper.setTo(email);
             helper.setSubject(
                     "Доступ администратора — K-pop Project");
@@ -56,7 +60,8 @@ public class EmailService {
     public void sendNotification(final EmailNotification notification) {
         try {
             final MimeMessage message = mailSender.createMimeMessage();
-            final MimeMessageHelper helper = createMessageHelper(message);
+            final MimeMessageHelper helper =
+                    createMessageHelper(message, false);
             if (notification.recipients().size() == 1) {
                 helper.setTo(notification.recipients().get(0));
             } else {
@@ -73,10 +78,28 @@ public class EmailService {
         }
     }
 
-    private MimeMessageHelper createMessageHelper(final MimeMessage message)
+    public void sendOrdersReport(final OrdersReportEmail report) {
+        try {
+            final MimeMessage message = mailSender.createMimeMessage();
+            final MimeMessageHelper helper =
+                    createMessageHelper(message, true);
+            helper.setTo(report.email());
+            helper.setSubject("Отчёт по заявкам автосервиса");
+            helper.setText("Отчёт по заявкам автосервиса во вложении.");
+            helper.addAttachment(OrdersReportCsv.FILE_NAME,
+                    new ByteArrayResource(report.csv()),
+                    OrdersReportCsv.CONTENT_TYPE);
+            mailSender.send(message);
+        } catch (MessagingException e) {
+            throw new MailSendException("Не удалось отправить отчёт", e);
+        }
+    }
+
+    private MimeMessageHelper createMessageHelper(
+            final MimeMessage message, final boolean multipart)
             throws MessagingException {
         final MimeMessageHelper helper = new MimeMessageHelper(
-                message, false, StandardCharsets.UTF_8.name());
+                message, multipart, StandardCharsets.UTF_8.name());
         helper.setFrom(sender);
         return helper;
     }
