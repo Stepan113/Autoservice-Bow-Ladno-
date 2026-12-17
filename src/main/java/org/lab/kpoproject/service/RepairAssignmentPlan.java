@@ -6,6 +6,8 @@ import org.lab.kpoproject.dto.RepairWorkInput;
 import org.lab.kpoproject.entity.RepairPartAssignment;
 import org.lab.kpoproject.entity.RepairRequest;
 import org.lab.kpoproject.entity.RepairWork;
+import org.lab.kpoproject.entity.WorkType;
+import org.lab.kpoproject.exception.RepairConflictException;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -20,6 +22,23 @@ record RepairAssignmentPlan(Map<String, Map<String, Integer>> works) {
                 throw new IllegalArgumentException("Duplicate work type");
             }
             works.put(work.getWorkCode(), partQuantities(work.getParts()));
+        }
+        return new RepairAssignmentPlan(works);
+    }
+
+    static RepairAssignmentPlan fromConfiguredWorkTypes(
+            final List<String> codes, final Map<String, WorkType> types) {
+        final Map<String, Map<String, Integer>> works = new LinkedHashMap<>();
+        for (final String code : codes) {
+            final WorkType type = types.get(code);
+            if (!type.isPartsConfigured()) {
+                throw new RepairConflictException(
+                        "Не настроены детали для вида работ " + code);
+            }
+            final Map<String, Integer> quantities = new LinkedHashMap<>();
+            type.getPartRequirements().forEach(part ->
+                    quantities.put(part.getPartId(), part.getQuantity()));
+            works.put(code, quantities);
         }
         return new RepairAssignmentPlan(works);
     }
