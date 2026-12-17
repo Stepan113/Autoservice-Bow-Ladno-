@@ -24,6 +24,7 @@ public class RepairRequestService {
     private final RepairRequestRepository requests;
     private final UserRepository users;
     private final RepairRequestMapper mapper;
+    private final RepairAssignmentService assignments;
 
     @Transactional
     public RepairRequestResponse create(
@@ -63,7 +64,9 @@ public class RepairRequestService {
 
     @Transactional
     public void delete(final User principal, final String id) {
-        requests.delete(lockOwnRequest(principal, id));
+        final RepairRequest request = lockOwnRequest(principal, id);
+        assignments.returnUnusedParts(request);
+        requests.delete(request);
     }
 
     private RepairRequest findOwnRequest(

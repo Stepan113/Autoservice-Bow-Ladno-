@@ -23,6 +23,7 @@ public class AdminRepairRequestService {
 
     private final RepairRequestRepository requests;
     private final RepairRequestMapper mapper;
+    private final RepairAssignmentService assignments;
 
     public Page<AdminRepairRequestResponse> getPage(
             final @Nullable RepairRequestStatus status,
@@ -49,6 +50,9 @@ public class AdminRepairRequestService {
         if (!current.canChangeTo(next)) {
             throw new InvalidRepairStatusTransitionException(current, next);
         }
+        if (next == RepairRequestStatus.CANCELLED) {
+            assignments.returnUnusedParts(request);
+        }
         mapper.update(input, request);
         request.setStatus(next);
         request.setUpdatedAt(Instant.now());
@@ -57,7 +61,9 @@ public class AdminRepairRequestService {
 
     @Transactional
     public void delete(final String id) {
-        requests.delete(lockRequest(id));
+        final RepairRequest request = lockRequest(id);
+        assignments.returnUnusedParts(request);
+        requests.delete(request);
     }
 
     private RepairRequest lockRequest(final String id) {
