@@ -1,0 +1,54 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-repair-part-assignments
+      author: shaman_stepan
+      changes:
+        - createTable:
+            tableName: repair_part_assignments
+            columns:
+              - column:
+                  name: id
+                  type: VARCHAR(255)
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_repair_part_assignments
+                    nullable: false
+              - column:
+                  name: repair_work_id
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: part_id
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: quantity
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            constraintName: fk_repair_assignments_work
+            baseTableName: repair_part_assignments
+            baseColumnNames: repair_work_id
+            referencedTableName: repair_works
+            referencedColumnNames: id
+            onDelete: CASCADE
+        - addForeignKeyConstraint:
+            constraintName: fk_repair_assignments_part
+            baseTableName: repair_part_assignments
+            baseColumnNames: part_id
+            referencedTableName: parts
+            referencedColumnNames: id
+        - addUniqueConstraint:
+            constraintName: uq_repair_assignments_work_part
+            tableName: repair_part_assignments
+            columnNames: repair_work_id, part_id
+        - sql:
+            sql: >-
+              ALTER TABLE repair_part_assignments
+              ADD CONSTRAINT ck_repair_assignments_quantity CHECK (quantity > 0)
+      rollback:
+        - dropTable:
+            tableName: repair_part_assignments
