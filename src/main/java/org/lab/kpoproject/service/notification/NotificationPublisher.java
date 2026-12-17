@@ -1,4 +1,4 @@
-package org.lab.kpoproject.service;
+package org.lab.kpoproject.service.notification;
 
 import lombok.RequiredArgsConstructor;
 import org.lab.kpoproject.config.NotificationQueueConfig;

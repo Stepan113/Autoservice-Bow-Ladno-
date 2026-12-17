@@ -1,4 +1,4 @@
-package org.lab.kpoproject.service;
+package org.lab.kpoproject.service.user;
 
 import lombok.RequiredArgsConstructor;
 import org.lab.kpoproject.dto.user.ChangePasswordRequest;

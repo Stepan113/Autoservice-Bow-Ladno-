@@ -1,4 +1,4 @@
-package org.lab.kpoproject.service;
+package org.lab.kpoproject.service.user;
 
 import org.lab.kpoproject.entity.User;
 import org.lab.kpoproject.repository.UserRepository;

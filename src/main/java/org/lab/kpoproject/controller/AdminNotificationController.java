@@ -6,7 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.lab.kpoproject.Constant;
 import org.lab.kpoproject.dto.notification.NotificationInput;
 import org.lab.kpoproject.dto.notification.NotificationRecipient;
-import org.lab.kpoproject.service.AdminNotificationService;
+import org.lab.kpoproject.service.notification.AdminNotificationService;
 import org.springframework.data.web.PagedModel;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;

@@ -8,7 +8,7 @@ import org.lab.kpoproject.dto.user.ChangePasswordRequest;
 import org.lab.kpoproject.dto.user.UpdateUserRequest;
 import org.lab.kpoproject.dto.user.UserResponse;
 import org.lab.kpoproject.entity.User;
-import org.lab.kpoproject.service.UserProfileService;
+import org.lab.kpoproject.service.user.UserProfileService;
 import org.lab.kpoproject.utils.RefreshCookie;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;

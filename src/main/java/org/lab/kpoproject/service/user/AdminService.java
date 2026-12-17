@@ -1,10 +1,11 @@
-package org.lab.kpoproject.service;
+package org.lab.kpoproject.service.user;
 
 import org.lab.kpoproject.dto.user.NewAdminRequest;
 import org.lab.kpoproject.entity.Role;
 import org.lab.kpoproject.entity.User;
 import org.lab.kpoproject.exception.EmailAlreadyExistsException;
 import org.lab.kpoproject.repository.UserRepository;
+import org.lab.kpoproject.service.notification.EmailService;
 import org.lab.kpoproject.utils.PasswordGenerator;
 import org.springframework.mail.MailException;
 import org.springframework.stereotype.Service;

@@ -9,7 +9,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.lab.kpoproject.entity.TypeToken;
 import org.lab.kpoproject.entity.User;
 import org.lab.kpoproject.exception.TokenIsntValidException;
-import org.lab.kpoproject.service.UserDetailService;
+import org.lab.kpoproject.service.user.UserDetailService;
 import org.lab.kpoproject.utils.SecurityResponseWriter;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;

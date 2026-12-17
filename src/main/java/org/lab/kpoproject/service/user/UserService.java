@@ -1,4 +1,4 @@
-package org.lab.kpoproject.service;
+package org.lab.kpoproject.service.user;
 
 import io.jsonwebtoken.Claims;
 import lombok.RequiredArgsConstructor;
