@@ -10,13 +10,13 @@ import org.lab.kpoproject.entity.User;
 import org.lab.kpoproject.exception.EmailAlreadyExistsException;
 import org.lab.kpoproject.exception.TokenIsntValidException;
 import org.lab.kpoproject.exception.TokenNotEqualsException;
-import org.lab.kpoproject.mapper.UserMapper;
 import org.lab.kpoproject.repository.UserRepository;
 import org.lab.kpoproject.utils.RefreshCookie;
 import org.lab.kpoproject.utils.jwt.JwtUtils;
 import org.lab.kpoproject.utils.redis.RedisUtils;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -24,7 +24,7 @@ import org.springframework.stereotype.Service;
 public class UserService {
 
     private final UserRepository rep;
-    private final UserMapper mapper;
+    private final PasswordEncoder encoder;
     private final AuthenticationManager manager;
     private final JwtUtils utils;
     private final RedisUtils redisUtils;
@@ -34,7 +34,10 @@ public class UserService {
         if (rep.findByEmail(signUp.getEmail()).isPresent()) {
             throw new EmailAlreadyExistsException();
         }
-        final User user = mapper.toEntity(signUp);
+        final User user = new User();
+        user.setEmail(signUp.getEmail());
+        user.setFio(signUp.getFio());
+        user.setPassword(encoder.encode(signUp.getPassword()));
         rep.save(user);
         return true;
     }

@@ -7,7 +7,6 @@ import org.lab.kpoproject.entity.RepairRequest;
 import org.lab.kpoproject.entity.RepairRequestStatus;
 import org.lab.kpoproject.entity.User;
 import org.lab.kpoproject.exception.TokenIsntValidException;
-import org.lab.kpoproject.mapper.RepairRequestMapper;
 import org.lab.kpoproject.repository.RepairRequestRepository;
 import org.lab.kpoproject.repository.UserRepository;
 import org.lab.kpoproject.service.repair.RepairAssignmentService;
@@ -36,11 +35,10 @@ class RepairRequestServiceTest {
     private final RepairRequestRepository requests =
             mock(RepairRequestRepository.class);
     private final UserRepository users = mock(UserRepository.class);
-    private final RepairRequestMapper mapper = mock(RepairRequestMapper.class);
     private final RepairAssignmentService assignments =
             mock(RepairAssignmentService.class);
     private final RepairRequestService service =
-            new RepairRequestService(requests, users, mapper, assignments);
+            new RepairRequestService(requests, users, assignments);
 
     @Test
     void createsNewRequestUsingLockedOwner() {

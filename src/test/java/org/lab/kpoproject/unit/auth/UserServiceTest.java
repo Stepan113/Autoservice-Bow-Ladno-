@@ -7,20 +7,22 @@ import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.lab.kpoproject.dto.auth.SignInRequest;
 import org.lab.kpoproject.dto.auth.SignUpRequest;
+import org.lab.kpoproject.entity.Role;
 import org.lab.kpoproject.entity.TypeToken;
 import org.lab.kpoproject.entity.User;
 import org.lab.kpoproject.exception.EmailAlreadyExistsException;
 import org.lab.kpoproject.exception.TokenIsntValidException;
 import org.lab.kpoproject.exception.TokenNotEqualsException;
-import org.lab.kpoproject.mapper.UserMapper;
 import org.lab.kpoproject.repository.UserRepository;
 import org.lab.kpoproject.service.user.UserService;
 import org.lab.kpoproject.utils.RefreshCookie;
 import org.lab.kpoproject.utils.jwt.JwtUtils;
 import org.lab.kpoproject.utils.redis.RedisUtils;
+import org.mockito.ArgumentCaptor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.List;
 import java.util.Optional;
@@ -41,34 +43,39 @@ class UserServiceTest {
     private static final String ACCESS = "access-token";
 
     private final UserRepository users = mock(UserRepository.class);
-    private final UserMapper mapper = mock(UserMapper.class);
+    private final PasswordEncoder encoder = mock(PasswordEncoder.class);
     private final AuthenticationManager authentication =
             mock(AuthenticationManager.class);
     private final JwtUtils tokens = mock(JwtUtils.class);
     private final RedisUtils redis = mock(RedisUtils.class);
     private final UserService service = new UserService(
-            users, mapper, authentication, tokens, redis,
+            users, encoder, authentication, tokens, redis,
             new RefreshCookie(true));
 
     @Test
-    void persistsMappedNewAccount() {
+    void persistsNewAccountWithEncodedPassword() {
         final SignUpRequest request = signup();
-        final User user = account();
-        when(mapper.toEntity(request)).thenReturn(user);
+        when(encoder.encode(request.getPassword())).thenReturn("hash");
 
         assertThat(service.registration(request)).isTrue();
 
-        verify(users).save(user);
+        final var saved = ArgumentCaptor.forClass(User.class);
+        verify(users).save(saved.capture());
+        final User user = saved.getValue();
+        assertThat(user.getEmail()).isEqualTo(EMAIL);
+        assertThat(user.getFio()).isEqualTo(request.getFio());
+        assertThat(user.getRole()).isEqualTo(Role.USER);
+        assertThat(user.getPassword()).isEqualTo("hash");
     }
 
     @Test
-    void rejectsDuplicateRegistrationBeforeMapping() {
+    void rejectsDuplicateRegistrationBeforeEncoding() {
         final SignUpRequest request = signup();
         when(users.findByEmail(EMAIL)).thenReturn(Optional.of(account()));
 
         assertThatThrownBy(() -> service.registration(request))
                 .isInstanceOf(EmailAlreadyExistsException.class);
-        verifyNoInteractions(mapper);
+        verifyNoInteractions(encoder);
     }
 
     @Test
@@ -166,6 +173,8 @@ class UserServiceTest {
     private SignUpRequest signup() {
         final SignUpRequest request = new SignUpRequest();
         request.setEmail(EMAIL);
+        request.setFio("Test Customer");
+        request.setPassword("TestPassword!");
         return request;
     }
 

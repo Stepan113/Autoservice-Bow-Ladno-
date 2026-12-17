@@ -24,7 +24,6 @@ import java.time.Instant;
 public class AdminRepairRequestService {
 
     private final RepairRequestRepository requests;
-    private final RepairRequestMapper mapper;
     private final RepairAssignmentService assignments;
     private final ApplicationEventPublisher events;
 
@@ -35,13 +34,13 @@ public class AdminRepairRequestService {
             final int size) {
         return requests.findForAdmin(
                         status, ownerId, RepairRequestPagination.of(page, size))
-                .map(mapper::toAdminDto);
+                .map(RepairRequestMapper::toAdminDto);
     }
 
     public AdminRepairRequestResponse getById(final String id) {
         final RepairRequest request = requests.findById(id)
                 .orElseThrow(EntityNotFoundException::new);
-        return mapper.toAdminDto(request);
+        return RepairRequestMapper.toAdminDto(request);
     }
 
     @Transactional
@@ -56,14 +55,14 @@ public class AdminRepairRequestService {
         if (next == RepairRequestStatus.CANCELLED) {
             assignments.returnUnusedParts(request);
         }
-        mapper.update(input, request);
+        RepairRequestMapper.update(input, request);
         request.setStatus(next);
         request.setUpdatedAt(Instant.now());
         if (current != next && request.getOwner() != null) {
             events.publishEvent(new RepairStatusChanged(
                     id, request.getOwner().getEmail(), next));
         }
-        return mapper.toAdminDto(request);
+        return RepairRequestMapper.toAdminDto(request);
     }
 
     @Transactional

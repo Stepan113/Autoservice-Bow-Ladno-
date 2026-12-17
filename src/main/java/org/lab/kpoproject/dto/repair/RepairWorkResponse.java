@@ -1,13 +1,16 @@
 package org.lab.kpoproject.dto.repair;
 
-import lombok.Data;
+import org.lab.kpoproject.entity.RepairWork;
 
 import java.util.List;
 
-@Data
-public class RepairWorkResponse {
+public record RepairWorkResponse(
+        String workCode, String name, List<RepairPartResponse> parts) {
 
-    private String workCode;
-    private String name;
-    private List<RepairPartResponse> parts;
+    static RepairWorkResponse from(final RepairWork work) {
+        final var type = work.getWorkType();
+        return new RepairWorkResponse(type.getCode(), type.getName(),
+                work.getParts().stream().map(RepairPartResponse::from)
+                        .toList());
+    }
 }

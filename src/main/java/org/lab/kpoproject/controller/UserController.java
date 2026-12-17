@@ -42,7 +42,7 @@ public class UserController {
             final HttpServletResponse response) {
         final String oldEmail = user.getEmail();
         final UserResponse profile = service.updateProfile(user, request);
-        if (!oldEmail.equals(profile.getEmail())) {
+        if (!oldEmail.equals(profile.email())) {
             response.addCookie(refreshCookie.expired());
             response.setHeader("X-Reauthentication-Required", "true");
         }

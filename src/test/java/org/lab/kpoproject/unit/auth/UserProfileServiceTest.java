@@ -7,7 +7,6 @@ import org.lab.kpoproject.dto.user.UpdateUserRequest;
 import org.lab.kpoproject.entity.User;
 import org.lab.kpoproject.exception.EmailAlreadyExistsException;
 import org.lab.kpoproject.exception.TokenIsntValidException;
-import org.lab.kpoproject.mapper.UserMapper;
 import org.lab.kpoproject.repository.UserRepository;
 import org.lab.kpoproject.service.user.UserProfileService;
 import org.lab.kpoproject.utils.redis.RedisUtils;
@@ -33,11 +32,10 @@ class UserProfileServiceTest {
     private static final long VERSION = 6L;
 
     private final UserRepository users = mock(UserRepository.class);
-    private final UserMapper mapper = mock(UserMapper.class);
     private final RedisUtils redis = mock(RedisUtils.class);
     private final PasswordEncoder passwords = mock(PasswordEncoder.class);
     private final UserProfileService service =
-            new UserProfileService(users, mapper, redis, passwords);
+            new UserProfileService(users, redis, passwords);
     private final User current = account(VERSION);
 
     @BeforeEach
@@ -51,7 +49,7 @@ class UserProfileServiceTest {
         service.updateProfile(account(VERSION), input);
 
         assertThat(current.getAuthVersion()).isEqualTo(VERSION);
-        verify(mapper).update(input, current);
+        assertThat(current.getFio()).isEqualTo(input.getFio());
         verify(users, never()).findByEmail(EMAIL);
         verifyNoInteractions(redis);
     }
@@ -62,8 +60,8 @@ class UserProfileServiceTest {
         service.updateProfile(account(VERSION), input);
 
         assertThat(current.getAuthVersion()).isEqualTo(VERSION + 1);
-        final var order = inOrder(mapper, users, redis);
-        order.verify(mapper).update(input, current);
+        final var order = inOrder(users, redis);
+        assertThat(current.getEmail()).isEqualTo(NEW_EMAIL);
         order.verify(users).flush();
         order.verify(redis).delete(ID, VERSION);
     }
@@ -76,7 +74,8 @@ class UserProfileServiceTest {
         assertThatThrownBy(() -> service.updateProfile(account(VERSION), input))
                 .isInstanceOf(EmailAlreadyExistsException.class);
         assertThat(current.getAuthVersion()).isEqualTo(VERSION);
-        verifyNoInteractions(mapper, redis);
+        assertThat(current.getEmail()).isEqualTo(EMAIL);
+        verifyNoInteractions(redis);
     }
 
     @Test

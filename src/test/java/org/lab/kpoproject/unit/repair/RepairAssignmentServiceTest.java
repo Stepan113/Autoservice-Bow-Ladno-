@@ -14,7 +14,6 @@ import org.lab.kpoproject.entity.RepairRequest;
 import org.lab.kpoproject.entity.RepairRequestStatus;
 import org.lab.kpoproject.entity.WorkType;
 import org.lab.kpoproject.exception.RepairConflictException;
-import org.lab.kpoproject.mapper.RepairAssignmentMapper;
 import org.lab.kpoproject.repository.RepairRequestRepository;
 import org.lab.kpoproject.repository.WorkTypeRepository;
 import org.lab.kpoproject.service.repair.RepairAssignmentService;
@@ -46,7 +45,7 @@ class RepairAssignmentServiceTest {
     private final WorkTypeRepository workTypes = mock(WorkTypeRepository.class);
     private final RepairStockService stock = mock(RepairStockService.class);
     private final RepairAssignmentService service = new RepairAssignmentService(
-            requests, workTypes, stock, mock(RepairAssignmentMapper.class));
+            requests, workTypes, stock);
     private final RepairRequest request = new RepairRequest();
 
     @BeforeEach

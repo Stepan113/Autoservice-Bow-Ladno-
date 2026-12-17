@@ -7,7 +7,6 @@ import org.lab.kpoproject.dto.user.UserResponse;
 import org.lab.kpoproject.entity.User;
 import org.lab.kpoproject.exception.EmailAlreadyExistsException;
 import org.lab.kpoproject.exception.TokenIsntValidException;
-import org.lab.kpoproject.mapper.UserMapper;
 import org.lab.kpoproject.repository.UserRepository;
 import org.lab.kpoproject.utils.redis.RedisUtils;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -20,12 +19,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserProfileService {
 
     private final UserRepository rep;
-    private final UserMapper mapper;
     private final RedisUtils redisUtils;
     private final PasswordEncoder encoder;
 
     public UserResponse getProfile(final User user) {
-        return mapper.toDto(user);
+        return UserResponse.from(user);
     }
 
     @Transactional
@@ -37,11 +35,12 @@ public class UserProfileService {
         if (emailChanged && rep.findByEmail(request.getEmail()).isPresent()) {
             throw new EmailAlreadyExistsException();
         }
-        mapper.update(request, user);
+        user.setEmail(request.getEmail());
+        user.setFio(request.getFio());
         if (emailChanged) {
             revokeSession(user);
         }
-        return mapper.toDto(user);
+        return UserResponse.from(user);
     }
 
     @Transactional

@@ -8,7 +8,6 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.lab.kpoproject.dto.report.OrdersReportRow;
 import org.lab.kpoproject.entity.RepairRequest;
 import org.lab.kpoproject.entity.RepairRequestStatus;
-import org.lab.kpoproject.mapper.RepairRequestMapper;
 import org.lab.kpoproject.repository.RepairRequestRepository;
 import org.lab.kpoproject.service.report.OrdersReportService;
 import org.springframework.data.domain.PageRequest;
@@ -34,18 +33,20 @@ class OrdersReportServiceTest {
 
     private final RepairRequestRepository requests =
             mock(RepairRequestRepository.class);
-    private final RepairRequestMapper mapper = mock(RepairRequestMapper.class);
     private final OrdersReportService service =
-            new OrdersReportService(requests, mapper);
+            new OrdersReportService(requests);
 
     @Test
     void latestReportRequestsNewestRowsWithMaximumAllowedLimit() {
         final var page = PageRequest.of(0, 1000, SORT);
         final var request = new RepairRequest();
+        request.setId("id");
+        request.setCreatedAt(FROM);
+        request.setUpdatedAt(TO);
+        request.setVehicle("Lada");
         final var row = new OrdersReportRow("id", FROM, TO,
                 RepairRequestStatus.NEW, "Lada", null);
         when(requests.findForReport(page)).thenReturn(List.of(request));
-        when(mapper.toReportRow(request)).thenReturn(row);
 
         assertThat(service.rows(null, null, 1000)).containsExactly(row);
     }
