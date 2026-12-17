@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:kpoproject;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  rabbitmq:
+    listener:
+      simple:
+        auto-startup: false
+
+jwt:
+  secret: MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTIzNDU2Nzg5MDE=
+  accessTokenLifetime: 10
+bootstrap:
+  admin:
+    enabled: false

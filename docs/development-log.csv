@@ -9,3 +9,4 @@ stage,branch,started_at,finished_at,elapsed_minutes,measurement
 8,feature/automatic-parts-assignment,2026-12-17T07:47:42+04:00,2026-12-17T07:50:48+04:00,3.1,От подготовки рабочей копии до завершения Checkstyle и сборки JAR.
 9,feature/email-notifications,2026-12-17T07:55:37+04:00,2026-12-17T08:01:08+04:00,5.5,От создания рабочей копии до завершения Checkstyle и сборки JAR.
 10,feature/orders-report,2026-12-17T08:13:44+04:00,2026-12-17T08:16:39+04:00,2.9,От создания рабочей копии до завершения Checkstyle и сборки JAR.
+11,test/automated-project-testing,2026-12-17T08:21:28+04:00,2026-12-17T08:33:42+04:00,12.2,"От подготовки рабочей копии до завершения тестов, JaCoCo, Checkstyle и сборки JAR."

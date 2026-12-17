@@ -16,6 +16,46 @@ jobs:
 
   test-and-build:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: autoservice_test
+          POSTGRES_USER: autoservice_test
+          POSTGRES_PASSWORD: autoservice_test
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U autoservice_test -d autoservice_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379/tcp
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      rabbitmq:
+        image: rabbitmq:3.13-management-alpine
+        env:
+          RABBITMQ_DEFAULT_USER: autoservice_test
+          RABBITMQ_DEFAULT_PASS: autoservice_test
+        ports:
+          - 5672/tcp
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q check_running"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      smtp:
+        image: axllent/mailpit:v1.35.0
+        ports:
+          - 1025/tcp
+          - 8025/tcp
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -38,13 +78,29 @@ jobs:
           name: checkstyle-report
           path: reports/checkstyle
 
-      # Запуск тестов и формирование отчета от jacoco
-      - name: Test
-        run: ./gradlew test jacocoTestReport
+      - name: Run unit, API and integration tests
+        env:
+          TEST_POSTGRES_URL: jdbc:postgresql://127.0.0.1:${{ job.services.postgres.ports[5432] }}/autoservice_test
+          TEST_POSTGRES_USER: autoservice_test
+          TEST_POSTGRES_PASSWORD: autoservice_test
+          TEST_REDIS_PORT: ${{ job.services.redis.ports[6379] }}
+          TEST_RABBITMQ_PORT: ${{ job.services.rabbitmq.ports[5672] }}
+          TEST_RABBITMQ_USER: autoservice_test
+          TEST_RABBITMQ_PASSWORD: autoservice_test
+          TEST_SMTP_PORT: ${{ job.services.smtp.ports[1025] }}
+          TEST_MAILPIT_URL: http://127.0.0.1:${{ job.services.smtp.ports[8025] }}
+        run: ./gradlew test integrationTest jacocoTestReport jacocoTestCoverageVerification
 
       - name: Summarize tests results
         uses: jeantessier/test-summary-action@v1
-        if: ${{ always() }}
+        if: always()
+
+      - name: Upload JUnit reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-reports
+          path: build/test-results/**/TEST-*.xml
 
       - name: Upload coverage report
         if: always()
