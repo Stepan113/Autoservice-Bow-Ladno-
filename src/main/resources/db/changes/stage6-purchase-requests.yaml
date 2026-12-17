@@ -1,0 +1,71 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-purchase-requests
+      author: shaman_stepan
+      changes:
+        - createTable:
+            tableName: purchase_requests
+            columns:
+              - column:
+                  name: id
+                  type: VARCHAR(255)
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_purchase_requests
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
+        - createTable:
+            tableName: purchase_request_items
+            columns:
+              - column:
+                  name: id
+                  type: VARCHAR(255)
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_purchase_request_items
+                    nullable: false
+              - column:
+                  name: purchase_request_id
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: part_id
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: quantity
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            constraintName: fk_purchase_items_request
+            baseTableName: purchase_request_items
+            baseColumnNames: purchase_request_id
+            referencedTableName: purchase_requests
+            referencedColumnNames: id
+            onDelete: CASCADE
+        - addForeignKeyConstraint:
+            constraintName: fk_purchase_items_part
+            baseTableName: purchase_request_items
+            baseColumnNames: part_id
+            referencedTableName: parts
+            referencedColumnNames: id
+        - addUniqueConstraint:
+            constraintName: uq_purchase_items_request_part
+            tableName: purchase_request_items
+            columnNames: purchase_request_id, part_id
+        - sql:
+            sql: >-
+              ALTER TABLE purchase_request_items
+              ADD CONSTRAINT ck_purchase_items_quantity CHECK (quantity > 0)
+      rollback:
+        - dropTable:
+            tableName: purchase_request_items
+        - dropTable:
+            tableName: purchase_requests
