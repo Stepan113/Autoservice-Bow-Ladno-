@@ -11,6 +11,8 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 
 public interface RepairRequestRepository
@@ -29,6 +31,20 @@ public interface RepairRequestRepository
     Page<RepairRequest> findForAdmin(
             @Param("status") RepairRequestStatus status,
             @Param("ownerId") String ownerId,
+            Pageable pageable);
+
+    @EntityGraph(attributePaths = "owner")
+    @Query("select r from RepairRequest r")
+    List<RepairRequest> findForReport(Pageable pageable);
+
+    @EntityGraph(attributePaths = "owner")
+    @Query("""
+            select r from RepairRequest r
+            where r.createdAt >= :from and r.createdAt < :to
+            """)
+    List<RepairRequest> findForReportBetween(
+            @Param("from") Instant from,
+            @Param("to") Instant to,
             Pageable pageable);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
