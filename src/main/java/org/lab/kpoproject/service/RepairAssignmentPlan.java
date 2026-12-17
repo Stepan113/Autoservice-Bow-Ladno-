@@ -44,7 +44,7 @@ record RepairAssignmentPlan(Map<String, Map<String, Integer>> works) {
         return totals;
     }
 
-    private static Map<String, Integer> partQuantities(
+    static Map<String, Integer> partQuantities(
             final List<PartQuantityInput> parts) {
         final Map<String, Integer> quantities = new LinkedHashMap<>();
         for (final PartQuantityInput part : parts) {
