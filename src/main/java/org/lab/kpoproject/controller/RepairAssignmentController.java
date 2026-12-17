@@ -8,7 +8,7 @@ import org.lab.kpoproject.dto.repair.AutomaticRepairAssignmentInput;
 import org.lab.kpoproject.dto.repair.RepairAssignmentInput;
 import org.lab.kpoproject.dto.repair.RepairAssignmentResponse;
 import org.lab.kpoproject.dto.repair.WorkTypeResponse;
-import org.lab.kpoproject.service.RepairAssignmentService;
+import org.lab.kpoproject.service.repair.RepairAssignmentService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;

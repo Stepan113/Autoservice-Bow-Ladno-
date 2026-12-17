@@ -6,7 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.lab.kpoproject.Constant;
 import org.lab.kpoproject.dto.repair.WorkTypePartsInput;
 import org.lab.kpoproject.dto.repair.WorkTypePartsResponse;
-import org.lab.kpoproject.service.WorkTypePartsService;
+import org.lab.kpoproject.service.repair.WorkTypePartsService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;

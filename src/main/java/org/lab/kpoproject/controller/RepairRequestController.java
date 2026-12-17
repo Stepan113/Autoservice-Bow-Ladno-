@@ -7,7 +7,7 @@ import org.lab.kpoproject.Constant;
 import org.lab.kpoproject.dto.repair.RepairRequestInput;
 import org.lab.kpoproject.dto.repair.RepairRequestResponse;
 import org.lab.kpoproject.entity.User;
-import org.lab.kpoproject.service.RepairRequestService;
+import org.lab.kpoproject.service.repair.RepairRequestService;
 import org.springframework.data.web.PagedModel;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;

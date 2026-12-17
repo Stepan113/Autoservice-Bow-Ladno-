@@ -1,4 +1,4 @@
-package org.lab.kpoproject.service;
+package org.lab.kpoproject.service.warehouse;
 
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;

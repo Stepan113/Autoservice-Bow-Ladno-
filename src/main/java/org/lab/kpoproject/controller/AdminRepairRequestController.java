@@ -7,7 +7,7 @@ import org.lab.kpoproject.Constant;
 import org.lab.kpoproject.dto.repair.AdminRepairRequestInput;
 import org.lab.kpoproject.dto.repair.AdminRepairRequestResponse;
 import org.lab.kpoproject.entity.RepairRequestStatus;
-import org.lab.kpoproject.service.AdminRepairRequestService;
+import org.lab.kpoproject.service.repair.AdminRepairRequestService;
 import org.springframework.data.web.PagedModel;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;

@@ -6,7 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.lab.kpoproject.Constant;
 import org.lab.kpoproject.dto.warehouse.PurchaseRequestInput;
 import org.lab.kpoproject.dto.warehouse.PurchaseRequestResponse;
-import org.lab.kpoproject.service.PurchaseRequestService;
+import org.lab.kpoproject.service.warehouse.PurchaseRequestService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;

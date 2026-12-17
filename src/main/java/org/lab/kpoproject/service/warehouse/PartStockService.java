@@ -1,4 +1,4 @@
-package org.lab.kpoproject.service;
+package org.lab.kpoproject.service.warehouse;
 
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -6,6 +6,7 @@ import org.lab.kpoproject.dto.warehouse.PartStockResponse;
 import org.lab.kpoproject.entity.Part;
 import org.lab.kpoproject.mapper.PartMapper;
 import org.lab.kpoproject.repository.PartRepository;
+import org.lab.kpoproject.utils.Pagination;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

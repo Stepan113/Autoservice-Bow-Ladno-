@@ -1,5 +1,6 @@
-package org.lab.kpoproject.service;
+package org.lab.kpoproject.service.repair;
 
+import org.lab.kpoproject.utils.Pagination;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 

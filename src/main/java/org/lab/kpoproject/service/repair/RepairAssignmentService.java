@@ -1,4 +1,4 @@
-package org.lab.kpoproject.service;
+package org.lab.kpoproject.service.repair;
 
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -13,6 +13,7 @@ import org.lab.kpoproject.exception.RepairConflictException;
 import org.lab.kpoproject.mapper.RepairAssignmentMapper;
 import org.lab.kpoproject.repository.RepairRequestRepository;
 import org.lab.kpoproject.repository.WorkTypeRepository;
+import org.lab.kpoproject.service.warehouse.RepairStockService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;

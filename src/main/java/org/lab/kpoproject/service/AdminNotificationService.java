@@ -8,6 +8,7 @@ import org.lab.kpoproject.dto.notification.NotificationRecipient;
 import org.lab.kpoproject.entity.Role;
 import org.lab.kpoproject.entity.User;
 import org.lab.kpoproject.repository.UserRepository;
+import org.lab.kpoproject.utils.Pagination;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 

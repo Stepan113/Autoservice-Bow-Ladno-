@@ -1,4 +1,4 @@
-package org.lab.kpoproject.service;
+package org.lab.kpoproject.service.repair;
 
 import org.lab.kpoproject.dto.repair.RepairAssignmentInput;
 import org.lab.kpoproject.dto.repair.RepairWorkInput;
