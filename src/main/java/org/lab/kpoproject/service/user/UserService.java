@@ -2,16 +2,15 @@ package org.lab.kpoproject.service.user;
 
 import io.jsonwebtoken.Claims;
 import lombok.RequiredArgsConstructor;
-import org.lab.kpoproject.dto.auth.ResponseToken;
+import org.jspecify.annotations.Nullable;
+import org.lab.kpoproject.dto.auth.LoginTokens;
 import org.lab.kpoproject.dto.auth.SignInRequest;
 import org.lab.kpoproject.dto.auth.SignUpRequest;
 import org.lab.kpoproject.entity.TypeToken;
 import org.lab.kpoproject.entity.User;
 import org.lab.kpoproject.exception.EmailAlreadyExistsException;
 import org.lab.kpoproject.exception.TokenIsntValidException;
-import org.lab.kpoproject.exception.TokenNotEqualsException;
 import org.lab.kpoproject.repository.UserRepository;
-import org.lab.kpoproject.utils.RefreshCookie;
 import org.lab.kpoproject.utils.jwt.JwtUtils;
 import org.lab.kpoproject.utils.redis.RedisUtils;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -28,9 +27,8 @@ public class UserService {
     private final AuthenticationManager manager;
     private final JwtUtils utils;
     private final RedisUtils redisUtils;
-    private final RefreshCookie refreshCookie;
 
-    public boolean registration(final SignUpRequest signUp) {
+    public void registration(final SignUpRequest signUp) {
         if (rep.findByEmail(signUp.getEmail()).isPresent()) {
             throw new EmailAlreadyExistsException();
         }
@@ -39,10 +37,9 @@ public class UserService {
         user.setFio(signUp.getFio());
         user.setPassword(encoder.encode(signUp.getPassword()));
         rep.save(user);
-        return true;
     }
 
-    public ResponseToken login(final SignInRequest request) {
+    public LoginTokens login(final SignInRequest request) {
         final var auth = manager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         request.getEmail(), request.getPassword()));
@@ -52,11 +49,10 @@ public class UserService {
         final String refreshToken = utils.generateToken(
                 user, TypeToken.REFRESH);
         redisUtils.save(user.getId(), user.getAuthVersion(), refreshToken);
-        return new ResponseToken(
-                accessToken, refreshCookie.create(refreshToken));
+        return new LoginTokens(accessToken, refreshToken);
     }
 
-    public ResponseToken reload(final String refreshToken) {
+    public String reload(final @Nullable String refreshToken) {
         if (refreshToken == null || refreshToken.isBlank()) {
             throw new TokenIsntValidException("Missing refresh token");
         }
@@ -67,10 +63,8 @@ public class UserService {
         final String savedToken = redisUtils.get(
                 user.getId(), user.getAuthVersion());
         if (!refreshToken.equals(savedToken)) {
-            throw new TokenNotEqualsException("Refresh token mismatch");
+            throw new TokenIsntValidException("Refresh token mismatch");
         }
-        final String accessToken = utils.generateToken(user, TypeToken.ACCESS);
-        return new ResponseToken(
-                accessToken, refreshCookie.create(refreshToken));
+        return utils.generateToken(user, TypeToken.ACCESS);
     }
 }

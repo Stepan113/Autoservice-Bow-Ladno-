@@ -4,6 +4,7 @@ import io.jsonwebtoken.Claims;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.lab.kpoproject.dto.auth.SignInRequest;
 import org.lab.kpoproject.dto.auth.SignUpRequest;
@@ -12,10 +13,8 @@ import org.lab.kpoproject.entity.TypeToken;
 import org.lab.kpoproject.entity.User;
 import org.lab.kpoproject.exception.EmailAlreadyExistsException;
 import org.lab.kpoproject.exception.TokenIsntValidException;
-import org.lab.kpoproject.exception.TokenNotEqualsException;
 import org.lab.kpoproject.repository.UserRepository;
 import org.lab.kpoproject.service.user.UserService;
-import org.lab.kpoproject.utils.RefreshCookie;
 import org.lab.kpoproject.utils.jwt.JwtUtils;
 import org.lab.kpoproject.utils.redis.RedisUtils;
 import org.mockito.ArgumentCaptor;
@@ -49,15 +48,14 @@ class UserServiceTest {
     private final JwtUtils tokens = mock(JwtUtils.class);
     private final RedisUtils redis = mock(RedisUtils.class);
     private final UserService service = new UserService(
-            users, encoder, authentication, tokens, redis,
-            new RefreshCookie(true));
+            users, encoder, authentication, tokens, redis);
 
     @Test
     void persistsNewAccountWithEncodedPassword() {
         final SignUpRequest request = signup();
         when(encoder.encode(request.getPassword())).thenReturn("hash");
 
-        assertThat(service.registration(request)).isTrue();
+        service.registration(request);
 
         final var saved = ArgumentCaptor.forClass(User.class);
         verify(users).save(saved.capture());
@@ -92,8 +90,8 @@ class UserServiceTest {
 
         final var result = service.login(request);
 
-        assertThat(result.getAccessToken()).isEqualTo(ACCESS);
-        assertThat(result.getCookie().getValue()).isEqualTo(REFRESH);
+        assertThat(result.accessToken()).isEqualTo(ACCESS);
+        assertThat(result.refreshToken()).isEqualTo(REFRESH);
         verify(redis).save(ID, 4L, REFRESH);
     }
 
@@ -128,14 +126,16 @@ class UserServiceTest {
         verifyNoInteractions(redis);
     }
 
-    @Test
-    void rejectsReplacedRefreshToken() {
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = "replacement-token")
+    void rejectsMissingOrReplacedSession(final String storedToken) {
         refreshClaims();
         when(users.findByEmail(EMAIL)).thenReturn(Optional.of(account()));
-        when(redis.get(ID, 4L)).thenReturn("replacement-token");
+        when(redis.get(ID, 4L)).thenReturn(storedToken);
 
         assertThatThrownBy(() -> service.reload(REFRESH))
-                .isInstanceOf(TokenNotEqualsException.class);
+                .isInstanceOf(TokenIsntValidException.class);
     }
 
     @Test
@@ -146,10 +146,7 @@ class UserServiceTest {
         when(redis.get(ID, 4L)).thenReturn(REFRESH);
         when(tokens.generateToken(user, TypeToken.ACCESS)).thenReturn(ACCESS);
 
-        final var result = service.reload(REFRESH);
-
-        assertThat(result.getAccessToken()).isEqualTo(ACCESS);
-        assertThat(result.getCookie().getValue()).isEqualTo(REFRESH);
+        assertThat(service.reload(REFRESH)).isEqualTo(ACCESS);
         verify(tokens).requireCurrentUser(claims, user);
         verify(redis).get(ID, 4L);
         verifyNoMoreInteractions(redis);

@@ -40,7 +40,7 @@ class AdminServiceTest {
     void storesHashAndSendsOriginalPasswordToNewAdmin() {
         prepareCreation();
 
-        assertThat(service.createNewAdmin(input())).isTrue();
+        service.createNewAdmin(input());
 
         final var saved = ArgumentCaptor.forClass(User.class);
         final var order = inOrder(users, mail);

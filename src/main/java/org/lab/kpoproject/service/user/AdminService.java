@@ -25,7 +25,7 @@ public class AdminService {
         this.emailService = emailService;
     }
 
-    public boolean createNewAdmin(final NewAdminRequest request) {
+    public void createNewAdmin(final NewAdminRequest request) {
         if (rep.findByEmail(request.getEmail()).isPresent()) {
             throw new EmailAlreadyExistsException();
         }
@@ -46,6 +46,5 @@ public class AdminService {
             rep.delete(savedAdmin);
             throw e;
         }
-        return true;
     }
 }

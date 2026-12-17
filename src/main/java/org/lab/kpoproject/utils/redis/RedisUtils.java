@@ -1,6 +1,6 @@
 package org.lab.kpoproject.utils.redis;
 
-import org.lab.kpoproject.exception.KeyNotFoundException;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
@@ -25,12 +25,8 @@ public class RedisUtils {
                 key(userId, version), token, Duration.ofMinutes(ttl));
     }
 
-    public String get(final String userId, final long version) {
-        final String token = template.opsForValue().get(key(userId, version));
-        if (token == null) {
-            throw new KeyNotFoundException("Refresh token not found");
-        }
-        return token;
+    public @Nullable String get(final String userId, final long version) {
+        return template.opsForValue().get(key(userId, version));
     }
 
     public void delete(final String userId, final long version) {

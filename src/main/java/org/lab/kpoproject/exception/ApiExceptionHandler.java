@@ -59,10 +59,7 @@ public class ApiExceptionHandler {
                 "Неверная почта или пароль");
     }
 
-    @ExceptionHandler({
-        JwtException.class, TokenIsntValidException.class,
-        TokenNotEqualsException.class, KeyNotFoundException.class
-    })
+    @ExceptionHandler({JwtException.class, TokenIsntValidException.class})
     public ResponseEntity<ResponseMessage> token() {
         return response(HttpStatus.UNAUTHORIZED,
                 "Токен недействителен или просрочен");
